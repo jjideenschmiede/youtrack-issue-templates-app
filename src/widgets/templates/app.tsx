@@ -21,6 +21,7 @@ interface Props {
 type View = {mode: 'list'} | {mode: 'edit'; template: Template};
 
 const EMPTY_TEMPLATE: Template = {id: null, name: '', summary: '', description: '', fields: [], tags: [], schedule: null};
+const EMPTY_REQUIRED: RequiredField[] = [];
 const projectId = YTApp.entity?.id;
 
 function dateDefaults(template: Template, required: RequiredField[]) {
@@ -52,7 +53,7 @@ const AppComponent: React.FC<Props> = ({host}) => {
   const [view, setView] = useState<View>({mode: 'list'});
   const [busy, setBusy] = useState<{id: string; action: RowAction} | null>(null);
   const [schema, setSchema] = useState<FieldSchema[] | null>(null);
-  const [required, setRequired] = useState<RequiredField[]>([]);
+  const [required, setRequired] = useState<RequiredField[] | null>(null);
   const [tags, setTags] = useState<string[]>([]);
   const [baseUrl, setBaseUrl] = useState('');
   const [created, setCreated] = useState<Record<string, string>>({});
@@ -80,11 +81,16 @@ const AppComponent: React.FC<Props> = ({host}) => {
   useEffect(() => {
     load();
     loadBaseUrl(host).then(setBaseUrl);
-    loadRequiredFields(host, projectId).then(requiredFields => {
-      setRequired(requiredFields);
-      return loadSchema(requiredFields);
-    });
-  }, [host, load, loadSchema]);
+    loadRequiredFields(host, projectId).then(setRequired);
+  }, [host, load]);
+
+  const requiredFields = required ?? EMPTY_REQUIRED;
+  const canManage = data?.canManage ?? false;
+  useEffect(() => {
+    if (canManage && required) {
+      loadSchema(required);
+    }
+  }, [canManage, loadSchema, required]);
 
   const openEditor = useCallback((template: Template) => {
     setView({mode: 'edit', template});
@@ -116,7 +122,7 @@ const AppComponent: React.FC<Props> = ({host}) => {
     setBusy({id: template.id as string, action: 'draft'});
     try {
       const started = Date.now() - 60000;
-      const result = await api.createDraft(template.id as string, dateDefaults(template, required));
+      const result = await api.createDraft(template.id as string, dateDefaults(template, requiredFields));
       const warnings = result.warnings.length > 0 ? t('createdWithWarnings', {warnings: result.warnings.join(' ')}) : '';
       if (notice || warnings) {
         host.alert([notice, warnings].filter(Boolean).join(' '));
@@ -134,17 +140,17 @@ const AppComponent: React.FC<Props> = ({host}) => {
     } finally {
       setBusy(null);
     }
-  }, [api, baseUrl, data, host, required]);
+  }, [api, baseUrl, data, host, requiredFields]);
 
   const createIssue = useCallback(async (template: Template) => {
-    const missing = missingRequired(template.fields, required).filter(field => !field.date);
+    const missing = missingRequired(template.fields, requiredFields).filter(field => !field.date);
     if (missing.length > 0) {
       await openDraft(template, t('requiredMissingDraft', {fields: missing.map(field => field.label).join(', ')}));
       return;
     }
     setBusy({id: template.id as string, action: 'create'});
     try {
-      const result = await api.createIssue(template.id as string, dateDefaults(template, required));
+      const result = await api.createIssue(template.id as string, dateDefaults(template, requiredFields));
       const text = result.issue.id
         ? t('issueCreated', {id: result.issue.id})
         : t('issueCreatedNoId', {summary: result.issue.summary ?? template.summary});
@@ -158,7 +164,7 @@ const AppComponent: React.FC<Props> = ({host}) => {
     } finally {
       setBusy(null);
     }
-  }, [api, host, openDraft, required]);
+  }, [api, host, openDraft, requiredFields]);
 
   if (loadError) {
     return (

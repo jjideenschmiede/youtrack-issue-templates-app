@@ -244,8 +244,16 @@ function apply(issue, project, entries, context) {
   return warnings;
 }
 
+function dateDefaults(project, entries) {
+  return (entries || []).filter((entry) => {
+    const field = project.findFieldByName(entry.name);
+    return !!field && kindOf(field) === 'date' && entry.values.every((value) => DATE_OFFSET_PATTERN.test(value.trim()));
+  });
+}
+
 module.exports = {
   apply: apply,
+  dateDefaults: dateDefaults,
   describe: describe,
   snapshot: snapshot
 };

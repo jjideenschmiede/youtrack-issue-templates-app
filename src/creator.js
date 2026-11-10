@@ -49,7 +49,7 @@ function createDraft(project, template, reporter, context) {
 
 function describeIssue(issue) {
   const id = issue && ISSUE_ID_PATTERN.test(issue.id || '') ? issue.id : null;
-  return {id: id, summary: issue ? issue.summary : null, url: id && issue.url ? issue.url : null};
+  return {id: id, summary: issue ? issue.summary : null};
 }
 
 module.exports = {

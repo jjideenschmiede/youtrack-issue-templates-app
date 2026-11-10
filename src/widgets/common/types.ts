@@ -72,7 +72,7 @@ export interface FieldSchema {
 }
 
 export interface CreatedIssue {
-  issue: {id: string | null; summary: string | null; url: string | null};
+  issue: {id: string | null; summary: string | null};
   warnings: string[];
 }
 

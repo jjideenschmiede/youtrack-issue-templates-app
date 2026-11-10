@@ -81,7 +81,9 @@ function defaultSchedule(timeZone: string): Schedule {
   };
 }
 
-const Section: React.FC<{title: string; hint?: string; defaultOpen?: boolean; children: React.ReactNode}> = ({title, hint, defaultOpen = true, children}) => {
+const Section: React.FC<{title: string; hint?: string; defaultOpen?: boolean; keepMounted?: boolean; children: React.ReactNode}> = ({
+  title, hint, defaultOpen = true, keepMounted = false, children
+}) => {
   const [open, setOpen] = useState(defaultOpen);
   return (
     <section className="editor-section">
@@ -90,7 +92,7 @@ const Section: React.FC<{title: string; hint?: string; defaultOpen?: boolean; ch
         <span>{title}</span>
       </button>
       {hint && <p className="editor-section-hint it-muted">{hint}</p>}
-      <div className="editor-section-body" hidden={!open}>{children}</div>
+      {(open || keepMounted) && <div className="editor-section-body" hidden={!open}>{children}</div>}
     </section>
   );
 };
@@ -240,7 +242,7 @@ export const TemplateEditor: React.FC<Props> = ({api, template, schema, tags, de
           size={InputSize.FULL}
         />
 
-        <Section title={t('scheduleSection')} hint={t('recurringHint')} defaultOpen={!!template.schedule?.enabled}>
+        <Section title={t('scheduleSection')} hint={t('recurringHint')} defaultOpen={!!template.schedule?.enabled} keepMounted>
           <Toggle checked={!!draft.schedule?.enabled} onChange={event => toggleSchedule(event.target.checked)}>
             {t('recurring')}
           </Toggle>

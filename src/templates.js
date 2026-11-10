@@ -13,7 +13,7 @@ function creationContext(ctx, lang, body) {
 function loadTemplate(ctx, body) {
   common.requireUse(ctx.currentUser, ctx.project);
   const template = common.findTemplate(common.readTemplates(ctx.project), body.id);
-  const defaults = common.cleanFields(body.defaults)
+  const defaults = fields.dateDefaults(ctx.project, common.cleanFields(body.defaults))
     .filter((entry) => !template.fields.some((field) => field.name === entry.name && field.values.length > 0));
   return Object.assign({}, template, {fields: template.fields.concat(defaults)});
 }
@@ -49,8 +49,8 @@ exports.httpHandler = {
       handle: (ctx) => {
         common.respond(ctx, () => {
           common.requireManage(ctx.currentUser, ctx.project);
-          const template = common.saveTemplate(ctx.project, ctx.currentUser, common.requestBody(ctx).template);
-          return Object.assign(common.listResponse(ctx.project, ctx.currentUser), {saved: template.id});
+          common.saveTemplate(ctx.project, ctx.currentUser, common.requestBody(ctx).template);
+          return common.listResponse(ctx.project, ctx.currentUser);
         });
       }
     },
