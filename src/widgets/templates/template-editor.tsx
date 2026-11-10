@@ -9,24 +9,28 @@ import Tooltip from '@jetbrains/ring-ui-built/components/tooltip/tooltip';
 import DropdownMenu from '@jetbrains/ring-ui-built/components/dropdown-menu/dropdown-menu';
 import bracesIcon from '@jetbrains/icons/curly-brackets-20px';
 import Icon from '@jetbrains/ring-ui-built/components/icon/icon';
-import Markdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
-import remarkBreaks from 'remark-breaks';
+import Link from '@jetbrains/ring-ui-built/components/link/link';
 import tagIcon from '@jetbrains/icons/tag-20px';
+import historyIcon from '@jetbrains/icons/time-20px';
 import chevronDownIcon from '@jetbrains/icons/chevron-12px-down';
 import chevronRightIcon from '@jetbrains/icons/chevron-12px-right';
+import type {HostAPI} from '../../../@types/globals';
 import type {Api} from '../common/api';
 import {ApiError, browserTimeZone, missingRequired} from '../common/api';
 import {t} from '../common/i18n';
-import {formatDateKey, toDateKey} from '../common/format';
+import {formatDateKey, formatDateTime, toDateKey} from '../common/format';
 import {renderPlaceholders} from '../common/placeholders';
 import type {MessageKey} from '../common/i18n';
-import type {FieldSchema, Schedule, Template} from '../common/types';
+import type {FieldSchema, Revision, Schedule, Template} from '../common/types';
 import {FieldSidebar} from './field-sidebar';
 import {ScheduleEditor} from './schedule-editor';
+import {HistoryDialog} from './history-dialog';
+import {MarkdownView} from './markdown-view';
 
 interface Props {
   api: Api;
+  host: HostAPI;
+  baseUrl: string;
   template: Template;
   schema: FieldSchema[] | null;
   tags: string[];
@@ -39,16 +43,6 @@ interface TagItem {
   key: string;
   label: string;
 }
-
-const MARKDOWN_PLUGINS = [remarkGfm, remarkBreaks];
-const MARKDOWN_COMPONENTS = {
-  a: ({href, children}: {href?: string; children?: React.ReactNode}) => <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
-  input: ({type, checked}: {type?: string; checked?: boolean}) => (
-    type === 'checkbox'
-      ? <input type="checkbox" className="task-checkbox" checked={!!checked} readOnly tabIndex={-1} aria-hidden/>
-      : null
-  )
-};
 
 const PLACEHOLDERS: {value: string; label: MessageKey}[] = [
   {value: '{date}', label: 'phDate'},
@@ -97,12 +91,28 @@ const Section: React.FC<{title: string; hint?: string; defaultOpen?: boolean; ke
   );
 };
 
-export const TemplateEditor: React.FC<Props> = ({api, template, schema, tags, defaultTimeZone, onSave, onCancel}) => {
+const Author: React.FC<{label: string; login?: string; name?: string | null; at?: number; baseUrl: string}> = ({label, login, name, at, baseUrl}) => {
+  if (!login || !at) {
+    return null;
+  }
+  return (
+    <span>
+      {label}{' '}
+      {baseUrl
+        ? <Link href={`${baseUrl}/users/${encodeURIComponent(login)}`} target="_blank" rel="noopener noreferrer">{name ?? login}</Link>
+        : name ?? login}
+      {' '}{formatDateTime(at)}
+    </span>
+  );
+};
+
+export const TemplateEditor: React.FC<Props> = ({api, host, baseUrl, template, schema, tags, defaultTimeZone, onSave, onCancel}) => {
   const [draft, setDraft] = useState<Template>(template);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [nextDate, setNextDate] = useState<string | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
   const summaryRef = useRef<HTMLInputElement | null>(null);
   const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
   const lastTarget = useRef<TextTarget>('summary');
@@ -121,6 +131,12 @@ export const TemplateEditor: React.FC<Props> = ({api, template, schema, tags, de
     } else if (enabled) {
       update({schedule: defaultSchedule(timeZone)});
     }
+  };
+
+  const restore = (revision: Revision) => {
+    update({name: revision.name, summary: revision.summary, description: revision.description, fields: revision.fields, tags: revision.tags});
+    setShowHistory(false);
+    host.alert(t('versionRestored'));
   };
 
   const insertPlaceholder = (placeholder: string) => {
@@ -173,6 +189,13 @@ export const TemplateEditor: React.FC<Props> = ({api, template, schema, tags, de
       <div className="editor-main">
         {error && <Banner mode="error" withIcon inline>{error}</Banner>}
 
+        {template.id && (
+          <div className="editor-meta">
+            <Author label={t('createdBy')} login={template.createdBy} name={template.createdByName} at={template.created} baseUrl={baseUrl}/>
+            <Author label={t('updatedBy')} login={template.updatedBy} name={template.updatedByName} at={template.updated} baseUrl={baseUrl}/>
+          </div>
+        )}
+
         <div className="editor-summary-row">
           <Input
             borderless
@@ -218,6 +241,13 @@ export const TemplateEditor: React.FC<Props> = ({api, template, schema, tags, de
               </span>
             )}
           />
+          {template.id && (
+            <Tooltip title={t('versionHistory')}>
+              <button type="button" className="editor-icon-button" aria-label={t('versionHistory')} onClick={() => setShowHistory(true)}>
+                <Icon glyph={historyIcon}/>
+              </button>
+            </Tooltip>
+          )}
         </div>
 
         {draft.tags.length > 0 && (
@@ -260,9 +290,7 @@ export const TemplateEditor: React.FC<Props> = ({api, template, schema, tags, de
               </div>
             )}
             {draft.description.trim() && (
-              <div className="editor-preview-description">
-                <Markdown remarkPlugins={MARKDOWN_PLUGINS} components={MARKDOWN_COMPONENTS}>{renderPlaceholders(draft.description, previewDate)}</Markdown>
-              </div>
+              <MarkdownView text={renderPlaceholders(draft.description, previewDate)}/>
             )}
             <div className="it-muted it-small editor-preview-meta">
               {t('previewDate', {date: formatDateKey(previewDate)})}
@@ -284,6 +312,10 @@ export const TemplateEditor: React.FC<Props> = ({api, template, schema, tags, de
         fields={draft.fields}
         onFieldsChange={fields => update({fields})}
       />
+
+      {showHistory && template.id && (
+        <HistoryDialog api={api} templateId={template.id} onRestore={restore} onClose={() => setShowHistory(false)}/>
+      )}
     </div>
   );
 };

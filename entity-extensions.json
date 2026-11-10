@@ -6,6 +6,9 @@
         "issueTemplates": {
           "type": "string"
         },
+        "issueTemplatesHistory": {
+          "type": "string"
+        },
         "issueTemplatesScheduled": {
           "type": "boolean"
         },

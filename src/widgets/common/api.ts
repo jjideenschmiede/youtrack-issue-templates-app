@@ -1,6 +1,6 @@
 import type {HostAPI} from '../../../@types/globals';
 import {lang, t} from './i18n';
-import type {CreatedDraft, CreatedIssue, FieldSchema, IssueSnapshot, Preview, Schedule, Template, TemplateField, TemplateList} from './types';
+import type {CreatedDraft, CreatedIssue, FieldSchema, IssueSnapshot, Preview, Revision, Schedule, Template, TemplateField, TemplateList} from './types';
 
 type Result<T> = T & {error?: string};
 type Params = {method?: string; body?: unknown; scope?: boolean};
@@ -36,6 +36,10 @@ async function request<T>(host: HostAPI, path: string, params: Params = {}): Pro
 }
 
 function referrerOrigin(): string {
+  const ancestors = window.location.ancestorOrigins;
+  if (ancestors && ancestors.length > 0) {
+    return ancestors[ancestors.length - 1];
+  }
   try {
     return document.referrer ? new URL(document.referrer).origin : '';
   } catch {
@@ -45,8 +49,8 @@ function referrerOrigin(): string {
 
 export async function loadBaseUrl(host: HostAPI): Promise<string> {
   try {
-    const config = await host.fetchYouTrack<{baseUrl?: string}>('config', {query: {fields: 'baseUrl'}});
-    return config.baseUrl ? config.baseUrl.replace(/\/$/, '') : referrerOrigin();
+    const settings = await host.fetchYouTrack<{baseUrl?: string}>('admin/globalSettings/systemSettings', {query: {fields: 'baseUrl'}});
+    return settings.baseUrl ? settings.baseUrl.replace(/\/+$/, '') : referrerOrigin();
   } catch {
     return referrerOrigin();
   }
@@ -163,6 +167,7 @@ export function createApi(host: HostAPI) {
     fields: () => request<{fields: FieldSchema[]}>(host, 'templates/fields'),
     save: (template: Template) => post<TemplateList>('templates/save', {template}),
     remove: (id: string) => post<TemplateList>('templates/delete', {id}),
+    history: (id: string) => post<{revisions: Revision[]}>('templates/history', {id}),
     preview: (schedule: Schedule) => post<Preview>('templates/preview', {schedule}),
     createIssue: (id: string, defaults: TemplateField[] = []) =>
       post<CreatedIssue>('templates/create', {id, defaults, timeZone: browserTimeZone}),

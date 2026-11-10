@@ -1,3 +1,4 @@
+const entities = require('@jetbrains/youtrack-scripting-api/entities');
 const search = require('@jetbrains/youtrack-scripting-api/search');
 const dateTime = require('@jetbrains/youtrack-scripting-api/date-time');
 const schedule = require('./schedule');
@@ -8,6 +9,8 @@ const MAX_FIELDS = 50;
 const MAX_TAGS = 20;
 const LIMITS = {name: 120, summary: 255, description: 60000, value: 1000, tag: 100};
 const DEFAULT_TIME_ZONE = 'Europe/Berlin';
+const MAX_REVISIONS = 10;
+const MAX_HISTORY_LENGTH = 1500000;
 
 function parseJson(value, fallback) {
   if (!value) {
@@ -131,6 +134,88 @@ function writeTemplates(project, templates, user) {
   }
 }
 
+function readHistory(project) {
+  const stored = parseJson(project.extensionProperties.issueTemplatesHistory, {});
+  return stored && typeof stored === 'object' && !Array.isArray(stored) ? stored : {};
+}
+
+function writeHistory(project, history) {
+  let text = JSON.stringify(history);
+  while (text.length > MAX_HISTORY_LENGTH) {
+    const oldest = Object.keys(history)
+      .filter((id) => history[id].length > 1)
+      .sort((a, b) => history[a][history[a].length - 1].at - history[b][history[b].length - 1].at)[0];
+    if (!oldest) {
+      break;
+    }
+    history[oldest].pop();
+    text = JSON.stringify(history);
+  }
+  project.extensionProperties.issueTemplatesHistory = text;
+}
+
+function revisionOf(template) {
+  return {
+    at: template.updated,
+    by: template.updatedBy,
+    name: template.name,
+    summary: template.summary,
+    description: template.description,
+    fields: template.fields,
+    tags: template.tags
+  };
+}
+
+function sameContent(a, b) {
+  const content = (entry) => JSON.stringify([entry.name, entry.summary, entry.description, entry.fields, entry.tags]);
+  return content(a) === content(b);
+}
+
+function recordRevision(project, template, previous) {
+  const history = readHistory(project);
+  const revisions = history[template.id] || [];
+  const seeded = !!previous && revisions.length === 0;
+  if (seeded) {
+    revisions.push(revisionOf(previous));
+  }
+  const changed = revisions.length === 0 || !sameContent(revisions[0], template);
+  if (changed) {
+    revisions.unshift(revisionOf(template));
+  }
+  if (seeded || changed) {
+    history[template.id] = revisions.slice(0, MAX_REVISIONS);
+    writeHistory(project, history);
+  }
+}
+
+function dropHistory(project, id) {
+  const history = readHistory(project);
+  if (history[id]) {
+    delete history[id];
+    writeHistory(project, history);
+  }
+}
+
+function userName(login, cache) {
+  if (!login) {
+    return null;
+  }
+  if (cache[login] === undefined) {
+    const user = entities.User.findByLogin(login);
+    cache[login] = user ? user.visibleName || user.fullName || login : login;
+  }
+  return cache[login];
+}
+
+function historyResponse(project, id) {
+  const template = findTemplate(readTemplates(project), id);
+  const stored = readHistory(project)[id] || [];
+  const names = {};
+  return {
+    revisions: (stored.length > 0 ? stored : [revisionOf(template)]).map((revision) => Object.assign({}, revision, {byName: userName(revision.by, names)}))
+  };
+}
+
 function findTemplate(templates, id) {
   const template = templates.find((entry) => entry.id === id);
   if (!template) {
@@ -238,6 +323,7 @@ function saveTemplate(project, user, input) {
     ? templates.map((entry) => (entry.id === template.id ? template : entry))
     : templates.concat([template]);
   writeTemplates(project, next, user);
+  recordRevision(project, template, previous);
   return template;
 }
 
@@ -245,18 +331,25 @@ function deleteTemplate(project, user, id) {
   const templates = readTemplates(project);
   findTemplate(templates, id);
   writeTemplates(project, templates.filter((entry) => entry.id !== id), user);
+  dropHistory(project, id);
 }
 
 function listResponse(project, user) {
   const templates = readTemplates(project);
   const manage = canManage(user, project);
   const scheduled = templates.some(isActive);
+  const names = {};
   return {
     canManage: manage,
     project: {key: project.key, name: project.name},
     timeZone: resolveTimeZone(null, user),
     anchorMissing: scheduled && !findAnchor(project, user),
-    templates: templates.slice().sort((a, b) => a.name.localeCompare(b.name))
+    templates: templates
+      .map((template) => Object.assign({}, template, {
+        createdByName: userName(template.createdBy, names),
+        updatedByName: userName(template.updatedBy, names)
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name))
   };
 }
 
@@ -266,6 +359,7 @@ module.exports = {
   clock: clock,
   deleteTemplate: deleteTemplate,
   findTemplate: findTemplate,
+  historyResponse: historyResponse,
   isActive: isActive,
   listResponse: listResponse,
   localToday: localToday,

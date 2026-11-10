@@ -27,6 +27,12 @@ export function formatDateKey(value: string): string {
   return date ? date.toLocaleDateString(locale, {weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'}) : value;
 }
 
+export function formatDateTime(timestamp: number): string {
+  const date = new Date(timestamp);
+  const day = date.toLocaleDateString(locale, {day: 'numeric', month: 'short', year: 'numeric'});
+  return `${day} ${date.toLocaleTimeString(locale, {hour: '2-digit', minute: '2-digit'})}`;
+}
+
 export function formatTimestamp(timestamp: number, timeZone?: string): string {
   const options: Intl.DateTimeFormatOptions = {weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'};
   try {

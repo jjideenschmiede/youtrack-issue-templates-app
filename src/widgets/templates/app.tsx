@@ -186,6 +186,8 @@ const AppComponent: React.FC<Props> = ({host}) => {
       <div className="page">
         <TemplateEditor
           api={api}
+          host={host}
+          baseUrl={baseUrl}
           template={view.template}
           schema={schema}
           tags={tags}

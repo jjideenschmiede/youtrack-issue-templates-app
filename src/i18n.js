@@ -24,7 +24,11 @@ const MESSAGES = {
     fieldValueUnknown: '„{value}“ ist kein gültiger Wert für „{field}“.',
     fieldNotSet: 'Das Feld „{field}“ konnte nicht gesetzt werden: {reason}',
     tagUnknown: 'Den Tag „{tag}“ gibt es nicht oder er ist nicht sichtbar.',
-    draftUnavailable: 'Der Entwurf konnte nicht angelegt werden.'
+    draftUnavailable: 'Der Entwurf konnte nicht angelegt werden.',
+    failureMailSubject: 'Wiederkehrendes Ticket „{template}“ in {project} wurde nicht erstellt',
+    failureMailIntro: 'Das wiederkehrende Ticket aus dem Template „{template}“ im Projekt {project} konnte nicht erstellt werden.',
+    failureMailReason: 'Fehler: {reason}',
+    failureMailNext: 'Der nächste Versuch folgt zum nächsten regulären Termin. Du findest das Template im Projekt unter „Templates“.'
   },
   en: {
     unknownError: 'Unknown error.',
@@ -51,7 +55,11 @@ const MESSAGES = {
     fieldValueUnknown: '“{value}” is not a valid value for “{field}”.',
     fieldNotSet: 'The field “{field}” could not be set: {reason}',
     tagUnknown: 'The tag “{tag}” does not exist or is not visible.',
-    draftUnavailable: 'The draft could not be created.'
+    draftUnavailable: 'The draft could not be created.',
+    failureMailSubject: 'Recurring issue "{template}" in {project} was not created',
+    failureMailIntro: 'The recurring issue from the template "{template}" in the project {project} could not be created.',
+    failureMailReason: 'Error: {reason}',
+    failureMailNext: 'The next attempt follows at the next regular time. You find the template in the project under "Templates".'
   }
 };
 

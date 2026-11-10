@@ -37,8 +37,22 @@ export interface Template {
   tags: string[];
   schedule: Schedule | null;
   createdBy?: string;
+  createdByName?: string | null;
+  created?: number;
   updatedBy?: string;
+  updatedByName?: string | null;
   updated?: number;
+}
+
+export interface Revision {
+  at: number;
+  by?: string;
+  byName?: string | null;
+  name: string;
+  summary: string;
+  description: string;
+  fields: TemplateField[];
+  tags: string[];
 }
 
 export interface ProjectRef {
@@ -52,7 +66,6 @@ export interface TemplateList {
   timeZone: string;
   anchorMissing: boolean;
   templates: Template[];
-  saved?: string;
 }
 
 export interface FieldOption {

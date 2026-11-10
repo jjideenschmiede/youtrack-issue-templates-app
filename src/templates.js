@@ -70,6 +70,18 @@ exports.httpHandler = {
     {
       scope: 'project',
       method: 'POST',
+      path: 'history',
+      permissions: ['CREATE_ISSUE'],
+      handle: (ctx) => {
+        common.respond(ctx, () => {
+          common.requireManage(ctx.currentUser, ctx.project);
+          return common.historyResponse(ctx.project, common.requestBody(ctx).id);
+        });
+      }
+    },
+    {
+      scope: 'project',
+      method: 'POST',
       path: 'preview',
       permissions: ['CREATE_ISSUE'],
       handle: (ctx) => {

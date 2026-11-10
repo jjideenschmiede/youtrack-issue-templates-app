@@ -34,6 +34,37 @@ function reporterFor(template, project) {
   return user && !user.isBanned ? user : project.leader;
 }
 
+function escapeHtml(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function failureRecipient(template, project) {
+  const logins = [template.createdBy, template.schedule.reporter, template.updatedBy];
+  const users = logins.map((login) => (login ? entities.User.findByLogin(login) : null)).concat([project.leader]);
+  return users.find((user) => user && !user.isBanned && user.email) || null;
+}
+
+function notifyFailure(project, template, reason) {
+  try {
+    const recipient = failureRecipient(template, project);
+    if (!recipient) {
+      return;
+    }
+    const lang = i18n.normalizeLanguage(recipient.language);
+    const params = {template: template.name, project: project.name, reason: reason};
+    const lines = ['failureMailIntro', 'failureMailReason', 'failureMailNext']
+      .map((key) => '<p>' + escapeHtml(i18n.translate(lang, key, params)) + '</p>');
+    recipient.notify(
+      i18n.translate(lang, 'failureMailSubject', params),
+      '<div style="font-family: sans-serif; font-size: 14px">' + lines.join('') + '</div>',
+      true,
+      project
+    );
+  } catch (e) {
+    console.warn('issue-templates: cannot send the failure notification: ' + (e && e.message ? e.message : e));
+  }
+}
+
 function createOccurrence(project, template) {
   const current = template.schedule;
   const reporter = reporterFor(template, project);
@@ -59,6 +90,7 @@ function run(project, template, now) {
     current.lastResult = 'failed';
     current.lastMessage = String(e && e.message ? e.message : e).slice(0, MAX_MESSAGE);
     console.error('issue-templates: recurring template "' + template.name + '" in ' + project.key + ' failed: ' + current.lastMessage);
+    notifyFailure(project, template, current.lastMessage);
   }
   const next = schedule.nextOccurrence(current, now, common.clock(current.timeZone));
   current.nextRun = next ? next.timestamp : null;

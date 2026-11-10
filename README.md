@@ -36,6 +36,8 @@ The App adds a "Templates" tab to every project it is attached to. Templates bel
 - Placeholders for the date of the issue in summary and description, e.g. `Invoice run {prevMonthName} {prevMonthYear}`, inserted from a menu next to the summary
 - Date fields relative to the creation date, e.g. a due date 5 days after creation
 - Preview of the next issue with rendered Markdown and replaced placeholders
+- Version history per template with the last 10 saved versions, who saved them and a way to restore an earlier version
+- E-mail notification to the creator of a template when a recurring issue could not be created
 - Required fields of the project are detected: dates default to the creation day, other missing values open the template in the issue form instead
 - User interface in English and German, based on the user's YouTrack language, in the light and dark theme of YouTrack
 
@@ -69,6 +71,8 @@ A template contains the summary, the description, values for custom fields and t
 
 The description is written in Markdown, the same format that YouTrack uses to store descriptions. Mentions such as `@jane.doe` and issue IDs such as `DEMO-12` are kept as text and work as usual in the created issue.
 
+The editor shows who created and last updated a template. Every time a template is saved with changes, the app records a version. The version history next to the summary lists the last 10 versions and loads an earlier one back into the editor. Changes to the schedule are not part of a version.
+
 "Save as Template" copies the summary, the description, the custom fields and the tags of an issue. Date fields and attachments are not copied. Images in the description that point to attachments of the original issue don't work in the new issues.
 
 If the project has required fields without a default value, the app fills required date fields with the creation day. For other required fields without a value in the template, "Create issue" opens the template in the issue form instead, so the missing values can be entered there.
@@ -83,6 +87,7 @@ Recurring issues are created by an hourly scheduled rule of the app. YouTrack ru
 - With "Skip while the last issue from this template is still unresolved", no new issue is created as long as the previous one is open. The next issue is created at the next regular time after it is resolved.
 - If YouTrack or the app was disabled for a while, missed occurrences are not created afterwards. The next issue is created at the next regular time.
 - The list of templates shows the next and the last issue of every schedule. Errors and fields that could not be set are shown there as well.
+- If a recurring issue cannot be created, the creator of the template gets an e-mail notification from YouTrack, so YouTrack needs a configured mail server. If the creator is banned or has no e-mail address, the person who saved the schedule or the project lead is notified instead.
 
 > [!NOTE]
 > Always install updates over the existing app. Deleting the app deletes all templates and schedules.
