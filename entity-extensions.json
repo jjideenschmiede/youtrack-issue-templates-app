@@ -1,0 +1,26 @@
+{
+  "entityTypeExtensions": [
+    {
+      "entityType": "Project",
+      "properties": {
+        "issueTemplates": {
+          "type": "string"
+        },
+        "issueTemplatesScheduled": {
+          "type": "boolean"
+        },
+        "issueTemplatesAnchor": {
+          "type": "Issue"
+        }
+      }
+    },
+    {
+      "entityType": "Issue",
+      "properties": {
+        "issueTemplateId": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

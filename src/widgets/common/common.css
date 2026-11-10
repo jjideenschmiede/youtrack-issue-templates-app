@@ -1,0 +1,98 @@
+html,
+body,
+#root,
+.theme-root {
+  margin: 0;
+}
+
+html body,
+html body .ring-ui-theme-light {
+  --ring-link-hover-color: #ff008c;
+  --ring-icon-hover-color: #ff008c;
+}
+
+html body.ring-ui-theme-dark,
+html body .ring-ui-theme-dark {
+  --ring-link-hover-color: #d671b3;
+  --ring-icon-hover-color: #d671b3;
+}
+
+body,
+.theme-root {
+  background-color: var(--ring-content-background-color);
+  color: var(--ring-text-color);
+  font-family: var(--ring-font-family);
+  font-size: var(--ring-font-size);
+  line-height: var(--ring-line-height);
+}
+
+.it-muted {
+  color: var(--ring-secondary-color);
+}
+
+.it-small {
+  font-size: var(--ring-font-size-smaller);
+  line-height: var(--ring-line-height-lowest);
+}
+
+.it-ellipsis {
+  overflow: hidden;
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.it-error {
+  color: var(--ring-error-color);
+}
+
+.it-form {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ring-unit) * 2);
+}
+
+.it-field {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--ring-unit) / 2);
+  min-width: 0;
+}
+
+.it-label {
+  color: var(--ring-secondary-color);
+  font-size: var(--ring-font-size-smaller);
+  line-height: var(--ring-line-height-lowest);
+}
+
+.it-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ring-unit);
+  align-items: center;
+}
+
+.it-centered {
+  display: flex;
+  justify-content: center;
+  padding: calc(var(--ring-unit) * 3);
+}
+
+.it-modal-mode,
+.it-modal-mode body,
+.it-modal-mode .theme-root {
+  background-color: transparent;
+}
+
+.it-modal-mode .page {
+  visibility: hidden;
+}
+
+.it-modal-mode {
+  --ring-dialog-overlay-opacity: 0;
+}
+
+.it-modal-mode .ring-dialog-container,
+.it-modal-mode .ring-dialog-nativeDialog::backdrop {
+  background-color: transparent;
+}

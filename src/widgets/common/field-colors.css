@@ -1,0 +1,349 @@
+.field-color-1 {
+  background-color: rgb(137,62,19);
+  color: rgb(253,230,212);
+}
+
+.field-color-2 {
+  background-color: rgb(185,87,22);
+  color: rgb(255,240,229);
+}
+
+.field-color-3 {
+  background-color: rgb(31,128,57);
+  color: rgb(227,247,231);
+}
+
+.field-color-4 {
+  background-color: rgb(49,95,189);
+  color: rgb(255,255,255);
+}
+
+.field-color-5 {
+  background-color: rgb(139,13,85);
+  color: rgb(254,217,238);
+}
+
+.field-color-6 {
+  background-color: rgb(39,73,138);
+  color: rgb(227,211,255);
+}
+
+.field-color-7 {
+  background-color: rgb(6,130,135);
+  color: rgb(255,255,255);
+}
+
+.field-color-8 {
+  background-color: rgb(147,37,48);
+  color: rgb(255,235,236);
+}
+
+.field-color-9 {
+  background-color: rgb(192,17,115);
+  color: rgb(255,223,241);
+}
+
+.field-color-10 {
+  background-color: rgb(32,138,60);
+  color: rgb(255,255,255);
+}
+
+.field-color-11 {
+  background-color: rgb(229,109,23);
+  color: rgb(53,23,6);
+}
+
+.field-color-12 {
+  background-color: rgb(226,15,134);
+  color: rgb(255,255,255);
+}
+
+.field-color-13 {
+  background-color: rgb(255,175,15);
+  color: rgb(82,52,2);
+}
+
+.field-color-14 {
+  background-color: rgb(137,195,152);
+  color: rgb(43,63,44);
+}
+
+.field-color-15 {
+  background-color: rgb(182,229,231);
+  color: rgb(9,106,110);
+}
+
+.field-color-16 {
+  background-color: rgb(247,248,250);
+  color: rgb(39,40,46);
+}
+
+.field-color-17 {
+  background-color: rgb(192,227,200);
+  color: rgb(26,91,44);
+}
+
+.field-color-18 {
+  background-color: rgb(254,210,119);
+  color: rgb(115,72,3);
+}
+
+.field-color-19 {
+  background-color: rgb(244,119,189);
+  color: rgb(98,7,58);
+}
+
+.field-color-20 {
+  background-color: rgb(219,59,75);
+  color: rgb(255,255,255);
+}
+
+.field-color-21 {
+  background-color: rgb(208,223,252);
+  color: rgb(39,73,138);
+}
+
+.field-color-22 {
+  background-color: rgb(252,195,226);
+  color: rgb(192,17,115);
+}
+
+.field-color-23 {
+  background-color: rgb(235,220,171);
+  color: rgb(81,73,49);
+}
+
+.field-color-24 {
+  background-color: rgb(123,204,207);
+  color: rgb(5,53,55);
+}
+
+.field-color-25 {
+  background-color: rgb(162,190,248);
+  color: rgb(32,60,114);
+}
+
+.field-color-26 {
+  background-color: rgb(219,196,130);
+  color: rgb(81,73,49);
+}
+
+.field-color-27 {
+  background-color: rgb(201,204,214);
+  color: rgb(39,40,46);
+}
+
+.field-color-28 {
+  background-color: rgb(3,155,161);
+  color: rgb(255,255,255);
+}
+
+.field-color-29 {
+  background-color: rgb(53,116,240);
+  color: rgb(255,255,255);
+}
+
+.field-color-30 {
+  background-color: rgb(129,133,148);
+  color: rgb(255,255,255);
+}
+
+.field-color-31 {
+  background-color: rgb(73,75,87);
+  color: rgb(255,255,255);
+}
+
+.field-color-32 {
+  background-color: rgb(26,91,44);
+  color: rgb(255,255,255);
+}
+
+.field-color-33 {
+  background-color: rgb(9,106,110);
+  color: rgb(218,244,245);
+}
+
+.field-color-34 {
+  background-color: rgb(93,67,29);
+  color: rgb(250,236,192);
+}
+
+.field-color-35 {
+  background-color: rgb(39,40,46);
+  color: rgb(255,255,255);
+}
+
+.ring-ui-theme-dark .field-color-1 {
+  background-color: rgb(97,68,56);
+  color: rgb(255,227,206);
+}
+
+.ring-ui-theme-dark .field-color-2 {
+  background-color: rgb(147,97,74);
+  color: rgb(255,239,227);
+}
+
+.ring-ui-theme-dark .field-color-3 {
+  background-color: rgb(78,128,82);
+  color: rgb(255,255,255);
+}
+
+.ring-ui-theme-dark .field-color-4 {
+  background-color: rgb(54,89,158);
+  color: rgb(209,224,255);
+}
+
+.ring-ui-theme-dark .field-color-5 {
+  background-color: rgb(101,17,64);
+  color: rgb(255,158,213);
+}
+
+.ring-ui-theme-dark .field-color-6 {
+  background-color: rgb(46,67,110);
+  color: rgb(170,198,255);
+}
+
+.ring-ui-theme-dark .field-color-7 {
+  background-color: rgb(32,105,98);
+  color: rgb(218,244,245);
+}
+
+.ring-ui-theme-dark .field-color-8 {
+  background-color: rgb(156,78,78);
+  color: rgb(255,235,236);
+}
+
+.ring-ui-theme-dark .field-color-9 {
+  background-color: rgb(141,13,85);
+  color: rgb(255,223,241);
+}
+
+.ring-ui-theme-dark .field-color-10 {
+  background-color: rgb(95,173,101);
+  color: rgb(28,41,29);
+}
+
+.ring-ui-theme-dark .field-color-11 {
+  background-color: rgb(224,136,85);
+  color: rgb(49,34,28);
+}
+
+.ring-ui-theme-dark .field-color-12 {
+  background-color: rgb(226,15,134);
+  color: rgb(255,255,255);
+}
+
+.ring-ui-theme-dark .field-color-13 {
+  background-color: rgb(242,197,92);
+  color: rgb(47,39,26);
+}
+
+.ring-ui-theme-dark .field-color-14 {
+  background-color: rgb(137,204,142);
+  color: rgb(30,43,30);
+}
+
+.ring-ui-theme-dark .field-color-15 {
+  background-color: rgb(168,226,220);
+  color: rgb(30,77,74);
+}
+
+.ring-ui-theme-dark .field-color-16 {
+  background-color: rgb(90,93,99);
+  color: rgb(240,241,242);
+}
+
+.ring-ui-theme-dark .field-color-17 {
+  background-color: rgb(184,231,188);
+  color: rgb(55,82,57);
+}
+
+.ring-ui-theme-dark .field-color-18 {
+  background-color: rgb(245,210,115);
+  color: rgb(71,58,39);
+}
+
+.ring-ui-theme-dark .field-color-19 {
+  background-color: rgb(238,75,167);
+  color: rgb(51,9,32);
+}
+
+.ring-ui-theme-dark .field-color-20 {
+  background-color: rgb(219,92,92);
+  color: rgb(255,243,244);
+}
+
+.ring-ui-theme-dark .field-color-21 {
+  background-color: rgb(170,198,255);
+  color: rgb(46,67,110);
+}
+
+.ring-ui-theme-dark .field-color-22 {
+  background-color: rgb(250,146,205);
+  color: rgb(71,12,45);
+}
+
+.ring-ui-theme-dark .field-color-23 {
+  background-color: rgb(203,186,141);
+  color: rgb(48,43,35);
+}
+
+.ring-ui-theme-dark .field-color-24 {
+  background-color: rgb(96,192,181);
+  color: rgb(21,54,52);
+}
+
+.ring-ui-theme-dark .field-color-25 {
+  background-color: rgb(107,155,250);
+  color: rgb(37,50,77);
+}
+
+.ring-ui-theme-dark .field-color-26 {
+  background-color: rgb(159,143,101);
+  color: rgb(34,31,25);
+}
+
+.ring-ui-theme-dark .field-color-27 {
+  background-color: rgb(180,184,191);
+  color: rgb(43,45,48);
+}
+
+.ring-ui-theme-dark .field-color-28 {
+  background-color: rgb(36,163,148);
+  color: rgb(255,255,255);
+}
+
+.ring-ui-theme-dark .field-color-29 {
+  background-color: rgb(53,116,240);
+  color: rgb(255,255,255);
+}
+
+.ring-ui-theme-dark .field-color-30 {
+  background-color: rgb(111,115,122);
+  color: rgb(255,255,255);
+}
+
+.ring-ui-theme-dark .field-color-31 {
+  background-color: rgb(57,59,64);
+  color: rgb(206,208,214);
+}
+
+.ring-ui-theme-dark .field-color-32 {
+  background-color: rgb(55,82,57);
+  color: rgb(197,239,205);
+}
+
+.ring-ui-theme-dark .field-color-33 {
+  background-color: rgb(30,77,74);
+  color: rgb(123,204,207);
+}
+
+.ring-ui-theme-dark .field-color-34 {
+  background-color: rgb(68,61,50);
+  color: rgb(215,198,154);
+}
+
+.ring-ui-theme-dark .field-color-35 {
+  background-color: rgb(30,31,34);
+  color: rgb(255,255,255);
+}

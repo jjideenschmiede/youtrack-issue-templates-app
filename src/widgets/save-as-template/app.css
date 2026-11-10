@@ -1,0 +1,36 @@
+@import url('../common/common.css');
+
+html,
+body,
+#root,
+.theme-root {
+  height: 100%;
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.dialog-content {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 0 calc(var(--ring-unit) * 2) calc(var(--ring-unit) * 2);
+}
+
+.dialog-content p {
+  margin: 0;
+}
+
+.dialog-footer {
+  flex: none;
+  padding: calc(var(--ring-unit) * 2);
+  border-top: 1px solid var(--ring-line-color);
+}
+
+.includes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ring-unit);
+}

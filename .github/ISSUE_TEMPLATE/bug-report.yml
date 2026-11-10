@@ -1,0 +1,104 @@
+name: Bug Report
+description: Report a problem with the Issue Templates app in YouTrack.
+title: "fix: "
+labels: ["fix"]
+assignees:
+  - gowizzard
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the fields below as precisely as possible, so we can reproduce and fix the problem quickly.
+
+        > [!IMPORTANT]
+        > Please remove any confidential data such as issue summaries, customer names, user names or URLs of your YouTrack instance from screenshots and logs.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem as detailed as possible.
+      placeholder: When I click "Create issue" in the Templates tab, the issue is created without the assignee and …
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: How can we reproduce the problem?
+      placeholder: |
+        1. Open the Templates tab of a project with the app attached
+        2. Create a template with the fields …
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What did you expect to happen instead?
+    validations:
+      required: true
+  - type: input
+    id: youtrack-version
+    attributes:
+      label: YouTrack version
+      description: You can find the version and build under Help at the bottom of the YouTrack sidebar.
+      placeholder: 2026.2.19197
+    validations:
+      required: true
+  - type: dropdown
+    id: hosting
+    attributes:
+      label: YouTrack hosting
+      options:
+        - YouTrack Cloud
+        - YouTrack Server
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Issue Templates version
+      description: You can find the app version under Administration > Apps.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      multiple: true
+      options:
+        - Templates tab in the project
+        - Template editor
+        - Creating issues from templates
+        - Opening templates in the issue form
+        - Recurring issues
+        - Save as Template in the issue menu
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: schedule
+    attributes:
+      label: Schedule
+      description: If the problem is related to recurring issues, describe the schedule of the template and when the issue was expected.
+      placeholder: |
+        Monthly on day 1 at 08:00, time zone Europe/Berlin
+        Skip while the last issue is unresolved: on
+  - type: input
+    id: browser
+    attributes:
+      label: Browser
+      placeholder: Chrome 140 on macOS
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Paste errors from the browser console and the app log messages that start with `issue-templates:`. You can find the app logs under Administration > Apps > Issue Templates > Logs.
+      render: shell
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: Add screenshots or a short screen recording if they help to understand the problem.

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json.schemastore.org/youtrack-app.json",
+  "name": "issue-templates",
+  "title": "Issue Templates",
+  "description": "Templates for issues per project: create new issues from a template with one click, open them prefilled in the issue form, save existing issues as templates and create recurring issues on a schedule, for example on the first day of every month.",
+  "version": "0.1.0",
+  "vendor": {
+    "name": "J&J Ideenschmiede GmbH",
+    "url": "https://jj-ideenschmiede.de",
+    "email": "support@jj-ideenschmiede.de"
+  },
+  "icon": "icon.svg",
+  "minYouTrackVersion": "2026.2.0",
+  "widgets": [
+    {
+      "key": "templates",
+      "name": "Templates",
+      "indexPath": "templates/index.html",
+      "extensionPoint": "PROJECT_TAB",
+      "iconPath": "templates/widget-icon.svg",
+      "description": "Templates of the project: create issues from templates and manage templates and recurring schedules.",
+      "permissions": [
+        "CREATE_ISSUE"
+      ]
+    },
+    {
+      "key": "save-as-template",
+      "name": "Save as Template",
+      "indexPath": "save-as-template/index.html",
+      "extensionPoint": "ISSUE_OPTIONS_MENU_ITEM",
+      "iconPath": "save-as-template/widget-icon.svg",
+      "description": "Saves the summary, description, fields and tags of the issue as a new template of the project.",
+      "permissions": [
+        "CREATE_ISSUE"
+      ],
+      "expectedDimensions": {
+        "width": 480,
+        "height": 320
+      }
+    }
+  ]
+}
