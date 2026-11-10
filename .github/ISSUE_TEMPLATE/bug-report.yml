@@ -60,7 +60,7 @@ body:
     attributes:
       label: Issue Templates version
       description: You can find the app version under Administration > Apps.
-      placeholder: 0.1.0
+      placeholder: 1.0.0
     validations:
       required: true
   - type: dropdown
