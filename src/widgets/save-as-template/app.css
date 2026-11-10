@@ -26,7 +26,7 @@ body,
 .dialog-footer {
   flex: none;
   padding: calc(var(--ring-unit) * 2);
-  border-top: 1px solid var(--ring-line-color);
+  border-top: 1px solid var(--ring-popup-border-color, var(--ring-line-color));
 }
 
 .includes {

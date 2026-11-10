@@ -45,7 +45,9 @@
 }
 
 .table th {
-  padding: var(--ring-unit) calc(var(--ring-unit) * 1.5) var(--ring-unit) 0;
+  box-sizing: border-box;
+  height: calc(var(--ring-unit) * 3);
+  padding: 0 calc(var(--ring-unit) * 3) 0 0;
   color: var(--ring-secondary-color);
   font-size: var(--ring-font-size-smaller);
   font-weight: normal;
@@ -56,8 +58,10 @@
 }
 
 .table td {
-  height: 32px;
-  padding: 0 calc(var(--ring-unit) * 1.5) 0 0;
+  height: 39px;
+  padding: 0 calc(var(--ring-unit) * 3) 0 0;
+  border-bottom: 1px solid var(--ring-line-color);
+  font-size: var(--ring-font-size);
   white-space: nowrap;
   cursor: default;
   user-select: none;
@@ -509,19 +513,19 @@
 .schedule {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--ring-unit) * 1.5);
+  gap: calc(var(--ring-unit) * 2);
 }
 
 .schedule-row {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: calc(var(--ring-unit) * 18) minmax(0, 1fr);
   gap: calc(var(--ring-unit) * 2);
   align-items: center;
-  min-height: 28px;
+  min-height: calc(var(--ring-unit) * 3);
 }
 
 .schedule-label {
-  color: var(--ring-secondary-color);
+  line-height: calc(var(--ring-unit) * 2);
 }
 
 .schedule-controls {
