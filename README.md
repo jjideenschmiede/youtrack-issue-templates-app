@@ -65,6 +65,9 @@ The app only uses the permissions of the project.
 
 The app checks the permissions on the server for every request, the visibility of the tab is only a convenience. The app has no settings.
 
+> [!IMPORTANT]
+> Everyone with the permission `Create Issue` in the project can read all templates of the project, including their descriptions. In helpdesk projects, this can include reporters. Don't put internal information into templates of projects in which external users can create issues.
+
 ## Templates
 
 A template contains the summary, the description, values for custom fields and tags of the new issue. Fields without a value get the default value of the project when the issue is created. A project can have up to 200 templates, each with up to 50 fields and 20 tags.
