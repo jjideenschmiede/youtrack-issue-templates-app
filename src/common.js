@@ -158,17 +158,13 @@ function revisionOf(template) {
   return {
     at: template.updated,
     by: template.updatedBy,
-    name: template.name,
     summary: template.summary,
-    description: template.description,
-    fields: template.fields,
-    tags: template.tags
+    description: template.description
   };
 }
 
 function sameContent(a, b) {
-  const content = (entry) => JSON.stringify([entry.name, entry.summary, entry.description, entry.fields, entry.tags]);
-  return content(a) === content(b);
+  return a.summary === b.summary && a.description === b.description;
 }
 
 function recordRevision(project, template, previous) {
@@ -212,7 +208,13 @@ function historyResponse(project, id) {
   const stored = readHistory(project)[id] || [];
   const names = {};
   return {
-    revisions: (stored.length > 0 ? stored : [revisionOf(template)]).map((revision) => Object.assign({}, revision, {byName: userName(revision.by, names)}))
+    revisions: (stored.length > 0 ? stored : [revisionOf(template)]).map((revision) => ({
+      at: revision.at,
+      by: revision.by,
+      byName: userName(revision.by, names),
+      summary: revision.summary,
+      description: revision.description
+    }))
   };
 }
 
@@ -292,7 +294,7 @@ function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-function buildTemplate(input, previous, user) {
+function buildTemplate(input, previous, user, keepSchedule) {
   return {
     id: previous ? previous.id : newId(),
     name: cleanText(input.name, 'Name', LIMITS.name, 'nameRequired'),
@@ -300,7 +302,9 @@ function buildTemplate(input, previous, user) {
     description: cleanText(input.description, 'Description', LIMITS.description, null),
     fields: cleanFields(input.fields),
     tags: cleanTags(input.tags),
-    schedule: cleanSchedule(input.schedule, previous ? previous.schedule : null, user),
+    schedule: keepSchedule
+      ? (previous && previous.schedule) || null
+      : cleanSchedule(input.schedule, previous ? previous.schedule : null, user),
     createdBy: previous ? previous.createdBy : user.login,
     created: previous ? previous.created : Date.now(),
     updatedBy: user.login,
@@ -308,13 +312,13 @@ function buildTemplate(input, previous, user) {
   };
 }
 
-function saveTemplate(project, user, input) {
+function saveTemplate(project, user, input, keepSchedule) {
   const templates = readTemplates(project);
   const previous = input && input.id ? findTemplate(templates, input.id) : null;
   if (!previous && templates.length >= MAX_TEMPLATES) {
     i18n.fail('tooManyTemplates', {max: MAX_TEMPLATES});
   }
-  const template = buildTemplate(input || {}, previous, user);
+  const template = buildTemplate(input || {}, previous, user, !!keepSchedule);
   const taken = templates.some((entry) => entry.id !== template.id && entry.name.toLowerCase() === template.name.toLowerCase());
   if (taken) {
     i18n.fail('nameTaken', {name: template.name});

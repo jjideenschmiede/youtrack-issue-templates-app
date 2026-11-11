@@ -2,16 +2,15 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import Button from '@jetbrains/ring-ui-built/components/button/button';
 import Icon from '@jetbrains/ring-ui-built/components/icon/icon';
 import LoaderInline from '@jetbrains/ring-ui-built/components/loader-inline/loader-inline';
-import Tag from '@jetbrains/ring-ui-built/components/tag/tag';
 import Toggle from '@jetbrains/ring-ui-built/components/toggle/toggle';
 import closeIcon from '@jetbrains/icons/close';
 import type {Api} from '../common/api';
 import {ApiError} from '../common/api';
 import {t} from '../common/i18n';
 import {formatDateTime} from '../common/format';
-import {diffItems, diffText} from '../common/diff';
+import {diffText} from '../common/diff';
 import type {DiffPart} from '../common/diff';
-import type {Revision, TemplateField} from '../common/types';
+import type {Revision} from '../common/types';
 import {MarkdownView} from './markdown-view';
 
 interface Props {
@@ -49,27 +48,14 @@ function desiredPlacement(): Placement {
   return {left, top: MARGIN / 2, width, height};
 }
 
-function fieldTexts(fields: TemplateField[]): string[] {
-  return fields.map(field => `${field.name}: ${field.values.join(', ')}`);
+function visible(part: DiffPart): string {
+  return part.kind === 'same' ? part.text : part.text.replace(/\n/g, '↵\n');
 }
 
 const DiffText: React.FC<{parts: DiffPart[]; className: string}> = ({parts, className}) => (
   <div className={`history-diff ${className}`}>
-    {parts.map(part => <span key={part.id} className={`history-diff-${part.kind}`}>{part.text}</span>)}
+    {parts.map(part => <span key={part.id} className={`history-diff-${part.kind}`}>{visible(part)}</span>)}
   </div>
-);
-
-const RevisionDiff: React.FC<{revision: Revision; previous: Revision}> = ({revision, previous}) => (
-  <>
-    <DiffText className="history-summary" parts={diffText(previous.summary, revision.summary)}/>
-    {(revision.tags.length > 0 || previous.tags.length > 0) && (
-      <DiffText className="history-diff-items" parts={diffItems(previous.tags, revision.tags)}/>
-    )}
-    <DiffText className="history-diff-text" parts={diffText(previous.description, revision.description)}/>
-    {(revision.fields.length > 0 || previous.fields.length > 0) && (
-      <DiffText className="history-fields history-diff-items" parts={diffItems(fieldTexts(previous.fields), fieldTexts(revision.fields))}/>
-    )}
-  </>
 );
 
 function usePlacement(): Placement | null {
@@ -174,26 +160,16 @@ export const HistoryDialog: React.FC<Props> = ({api, templateId, onRestore, onCl
                     : <Button className="history-toolbar-end" onClick={() => onRestore(revision)}>{t('restoreVersion')}</Button>}
                 </div>
                 {showDiff && previous
-                  ? <RevisionDiff revision={revision} previous={previous}/>
+                  ? (
+                    <>
+                      <DiffText className="history-summary" parts={diffText(previous.summary, revision.summary)}/>
+                      <DiffText className="history-diff-text" parts={diffText(previous.description, revision.description)}/>
+                    </>
+                  )
                   : (
                     <>
                       <div className="history-summary">{revision.summary}</div>
-                      {revision.tags.length > 0 && (
-                        <div className="editor-tags">
-                          {revision.tags.map(tag => <Tag key={tag} readOnly>{tag}</Tag>)}
-                        </div>
-                      )}
                       {revision.description.trim() && <MarkdownView text={revision.description}/>}
-                      {revision.fields.length > 0 && (
-                        <dl className="history-fields">
-                          {revision.fields.map(field => (
-                            <div key={field.name} className="history-field">
-                              <dt>{field.name}</dt>
-                              <dd>{field.values.join(', ')}</dd>
-                            </div>
-                          ))}
-                        </dl>
-                      )}
                     </>
                   )}
               </>

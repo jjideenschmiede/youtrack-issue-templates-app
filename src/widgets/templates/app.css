@@ -788,6 +788,12 @@
   margin-left: auto;
 }
 
+.history-summary {
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 28px;
+}
+
 .history-diff {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -796,16 +802,6 @@
 .history-diff-text {
   font-size: 14px;
   line-height: 20px;
-}
-
-.history-diff-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--ring-unit) / 2) var(--ring-unit);
-}
-
-.history-diff-items span {
-  padding: 0 calc(var(--ring-unit) / 2);
 }
 
 .history-diff-added,
@@ -826,27 +822,3 @@
   line-height: 20px;
 }
 
-.history-fields {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--ring-unit) / 2);
-  margin: 0;
-  padding-top: calc(var(--ring-unit) * 2);
-  border-top: 1px solid var(--ring-line-color);
-}
-
-.history-field {
-  display: flex;
-  gap: var(--ring-unit);
-}
-
-.history-field dt {
-  flex: none;
-  width: 160px;
-  color: var(--ring-secondary-color);
-}
-
-.history-field dd {
-  min-width: 0;
-  margin: 0;
-}

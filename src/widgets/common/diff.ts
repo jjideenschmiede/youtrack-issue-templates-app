@@ -98,10 +98,3 @@ export function diffText(before: string, after: string): DiffPart[] {
   }
   return numbered(parts.filter(part => part.text));
 }
-
-export function diffItems(before: string[], after: string[]): DiffPart[] {
-  return numbered([
-    ...before.filter(item => !after.includes(item)).map(text => ({kind: 'removed' as const, text})),
-    ...after.map(text => ({kind: before.includes(text) ? 'same' as const : 'added' as const, text}))
-  ]);
-}

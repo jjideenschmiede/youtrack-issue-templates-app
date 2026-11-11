@@ -134,7 +134,7 @@ export const TemplateEditor: React.FC<Props> = ({api, host, baseUrl, template, s
   };
 
   const restore = (revision: Revision) => {
-    update({name: revision.name, summary: revision.summary, description: revision.description, fields: revision.fields, tags: revision.tags});
+    update({summary: revision.summary, description: revision.description});
     setShowHistory(false);
     host.alert(t('versionRestored'));
   };

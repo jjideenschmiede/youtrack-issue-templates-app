@@ -48,11 +48,8 @@ export interface Revision {
   at: number;
   by?: string;
   byName?: string | null;
-  name: string;
   summary: string;
   description: string;
-  fields: TemplateField[];
-  tags: string[];
 }
 
 export interface ProjectRef {
