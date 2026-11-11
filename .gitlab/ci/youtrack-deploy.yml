@@ -2,13 +2,12 @@ youtrack-deploy:
   stage: deploy
   image: node:22
   rules:
-    - if: $CI_COMMIT_BRANCH == "main" && $YOUTRACK_HOST && $YOUTRACK_API_TOKEN
+    - if: $CI_COMMIT_BRANCH == "main"
   needs:
     - job: npm-validate
       artifacts: true
   environment:
     name: production
-    url: $YOUTRACK_HOST
   cache:
     key:
       files:
@@ -17,5 +16,10 @@ youtrack-deploy:
       - .npm
     policy: pull
   script:
+    - |
+      if [ -z "$YOUTRACK_HOST" ] || [ -z "$YOUTRACK_API_TOKEN" ]; then
+        echo "Set the CI/CD variables YOUTRACK_HOST and YOUTRACK_API_TOKEN first."
+        exit 1
+      fi
     - npm ci --cache .npm --prefer-offline
     - npm run upload
