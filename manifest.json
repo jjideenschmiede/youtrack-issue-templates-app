@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/youtrack-app.json",
   "name": "issue-templates",
   "title": "Issue Templates",
-  "description": "Templates for issues per project: create new issues from a template with one click, open them prefilled in the issue form, save existing issues as templates and create recurring issues on a schedule, for example on the first day of every month.",
+  "description": "Templates for issues per project: create new issues from a template with one click, open them prefilled in the issue form, save existing issues as templates, create recurring issues on a schedule, for example on the first day of every month, and use templates from AI assistants via MCP tools.",
   "version": "1.0.0",
   "vendor": {
     "name": "J&J Ideenschmiede GmbH",
@@ -11,6 +11,7 @@
   },
   "icon": "icon.svg",
   "minYouTrackVersion": "2026.2.0",
+  "aiToolPrefix": "issue_templates",
   "widgets": [
     {
       "key": "templates",

@@ -7,6 +7,7 @@ const i18n = require('./i18n');
 const BUNDLE_KINDS = ['enum', 'state', 'ownedfield', 'version', 'build', 'group'];
 const MAX_VALUES = 500;
 const DATE_OFFSET_PATTERN = /^[+-]?\d{1,4}$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const PERIOD_PATTERN = /^(\d+w)?(\d+d)?(\d+h)?(\d+m)?$/;
 
 function baseType(field) {
@@ -195,6 +196,9 @@ function scalarValue(kind, raw, context) {
     return compact && PERIOD_PATTERN.test(compact) ? dateTime.toPeriod(compact) : undefined;
   }
   if (kind === 'date') {
+    if (DATE_PATTERN.test(raw.trim()) && schedule.parseDate(raw.trim())) {
+      return Date.parse(raw.trim() + 'T12:00:00Z');
+    }
     if (!DATE_OFFSET_PATTERN.test(raw.trim())) {
       return undefined;
     }
@@ -244,6 +248,33 @@ function apply(issue, project, entries, context) {
   return warnings;
 }
 
+function validate(project, entries, lang) {
+  const warnings = [];
+  const warn = (key, params) => warnings.push(i18n.translate(lang, key, params));
+  (entries || []).forEach((entry) => {
+    const field = project.findFieldByName(entry.name);
+    const kind = field ? kindOf(field) : null;
+    if (!field || !kind) {
+      warn('fieldUnknown', {field: entry.name});
+      return;
+    }
+    entry.values.forEach((raw) => {
+      let valid = true;
+      if (kind === 'user') {
+        valid = !!entities.User.findByLogin(raw);
+      } else if (kind === 'bundle') {
+        valid = !!field.findValueByName(raw);
+      } else if (kind === 'date') {
+        valid = DATE_OFFSET_PATTERN.test(raw.trim());
+      }
+      if (!valid) {
+        warn('fieldValueUnknown', {field: field.name, value: raw});
+      }
+    });
+  });
+  return warnings;
+}
+
 function dateDefaults(project, entries) {
   return (entries || []).filter((entry) => {
     const field = project.findFieldByName(entry.name);
@@ -255,5 +286,6 @@ module.exports = {
   apply: apply,
   dateDefaults: dateDefaults,
   describe: describe,
-  snapshot: snapshot
+  snapshot: snapshot,
+  validate: validate
 };

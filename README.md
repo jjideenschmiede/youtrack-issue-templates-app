@@ -39,6 +39,7 @@ The App adds a "Templates" tab to every project it is attached to. Templates bel
 - Version history per template with the last 10 saved versions, who saved them and a way to restore an earlier version
 - E-mail notification to the creator of a template when a recurring issue could not be created
 - Required fields of the project are detected: dates default to the creation day, other missing values open the template in the issue form instead
+- MCP tools for AI assistants: list and read the templates of a project, create an issue from a template and create, change or delete templates
 - User interface in English and German, based on the user's YouTrack language, in the light and dark theme of YouTrack
 
 ## Requirements
@@ -74,7 +75,7 @@ A template contains the summary, the description, values for custom fields and t
 
 The description is written in Markdown, the same format that YouTrack uses to store descriptions. Mentions such as `@jane.doe` and issue IDs such as `DEMO-12` are kept as text and work as usual in the created issue.
 
-The editor shows who created and last updated a template. Every time a template is saved with changes, the app records a version. The version history next to the summary lists the last 10 versions and loads an earlier one back into the editor. Changes to the schedule are not part of a version.
+The editor shows who created and last updated a template. Every time a template is saved with a changed summary or description, the app records a version. The version history next to the summary lists the last 10 versions of the summary and the description, highlights the differences to the previous version and loads an earlier one back into the editor. Changes to fields, tags and the schedule are not part of a version.
 
 "Save as Template" copies the summary, the description, the custom fields and the tags of an issue. Date fields and attachments are not copied. Images in the description that point to attachments of the original issue don't work in the new issues.
 
@@ -112,6 +113,59 @@ Placeholders are replaced with the date of the issue: the creation day for issue
 | `{prevMonthYear}` | Year of the previous month | 2026 |
 
 Month names use the YouTrack language of the person who creates the issue. For recurring issues, this is the language of the person who last saved the schedule.
+
+## MCP Tools
+
+The app provides tools for AI assistants that are connected to YouTrack via the [YouTrack MCP server](https://www.jetbrains.com/help/youtrack/server/model-context-protocol-server.html).
+
+| Tool | Description |
+| --- | --- |
+| `issue_templates_list` | Lists the templates of a project with their name, summary, tags and recurring schedule. |
+| `issue_templates_get` | Returns one template with its description and field values. |
+| `issue_templates_create_issue` | Creates an issue from a template, for example "create the invoice run in DEMO". The assistant can pass another summary, description or field values for this issue. |
+| `issue_templates_save` | Creates a template or changes an existing one: name, summary, description, field values and tags. Unknown fields, values or tags are rejected. Requires `Update Project`. |
+| `issue_templates_delete` | Deletes a template with its schedule and version history. Requires `Update Project`. |
+
+Every tool runs with the permissions of the connected user, who needs `Create Issue` in the project and `Update Project` to save or delete templates. Recurring schedules cannot be set with the tools; a template that is changed with `issue_templates_save` keeps its schedule.
+
+Placeholders are replaced with today's date. If the project has required fields without a value in the template, the assistant has to pass them, otherwise YouTrack rejects the issue.
+
+### Connecting an AI assistant
+
+JetBrains describes how to connect AI assistants to YouTrack, including authentication with OAuth or a permanent token, in the documentation of the MCP server for [YouTrack Cloud](https://www.jetbrains.com/help/youtrack/cloud/model-context-protocol-server.html) and [YouTrack Server](https://www.jetbrains.com/help/youtrack/server/model-context-protocol-server.html).
+
+For security reasons, YouTrack only offers tools of apps that are listed in the URL of the MCP server. Add the parameter `customToolPackages` to the URL of your YouTrack MCP server:
+
+```
+https://youtrack.example.com/mcp?customToolPackages=issue-templates
+```
+
+All built-in YouTrack tools keep working with this URL, so you can replace an existing YouTrack connection instead of adding a second one. If you already use tools of other apps, separate the app names with commas, for example `customToolPackages=other-app,issue-templates`.
+
+**Claude (claude.ai and Claude Desktop):** Open Settings, then Connectors, remove an existing YouTrack connector and add a custom connector with the URL above. Sign in to YouTrack when you are asked to.
+
+**Claude Code:** Create a [permanent token](https://www.jetbrains.com/help/youtrack/server/manage-permanent-token.html) in YouTrack and run:
+
+```
+claude mcp add --transport http youtrack "https://youtrack.example.com/mcp?customToolPackages=issue-templates" --header "Authorization: Bearer <token>"
+```
+
+**Cursor, VS Code and other clients:** Add the server to the MCP configuration of the client, for example in `mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "youtrack": {
+      "url": "https://youtrack.example.com/mcp?customToolPackages=issue-templates",
+      "headers": {
+        "Authorization": "Bearer <token>"
+      }
+    }
+  }
+}
+```
+
+After the app is installed or updated, disconnect and reconnect the assistant, otherwise it doesn't see new tools.
 
 ## Development
 
