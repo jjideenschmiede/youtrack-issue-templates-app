@@ -71,6 +71,7 @@ function defaultSchedule(timeZone: string): Schedule {
     startDate: toDateKey(today),
     endDate: null,
     skipIfOpen: false,
+    reuseIssue: false,
     timeZone
   };
 }

@@ -117,7 +117,8 @@ function normalize(input) {
     time: source.time,
     startDate: source.startDate,
     endDate: source.endDate || null,
-    skipIfOpen: source.skipIfOpen === true
+    skipIfOpen: source.skipIfOpen === true && source.reuseIssue !== true,
+    reuseIssue: source.reuseIssue === true
   };
   if (frequency === 'weekly') {
     const weekdays = Array.isArray(source.weekdays) ? source.weekdays : [];

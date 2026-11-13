@@ -119,6 +119,15 @@ test('invalid schedules are rejected', () => {
   assert.equal(code(base), null);
 });
 
+test('reusing the issue replaces skipping', () => {
+  const base = {frequency: 'monthly', monthDay: 1, time: '08:00', startDate: '2026-11-01'};
+  assert.equal(schedule.normalize(base).reuseIssue, false);
+  assert.equal(schedule.normalize(Object.assign({}, base, {skipIfOpen: true})).skipIfOpen, true);
+  const reused = schedule.normalize(Object.assign({}, base, {skipIfOpen: true, reuseIssue: true}));
+  assert.equal(reused.reuseIssue, true);
+  assert.equal(reused.skipIfOpen, false);
+});
+
 test('placeholders are replaced with the occurrence date', () => {
   const text = 'Rechnungslauf {prevMonthName} {prevMonthYear} ({date}, KW {week}) {unknown}';
   assert.equal(placeholders.render(text, '2027-01-01', 'de'), 'Rechnungslauf Dezember 2026 (2027-01-01, KW 53) {unknown}');

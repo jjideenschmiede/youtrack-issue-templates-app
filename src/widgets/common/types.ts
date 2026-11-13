@@ -1,5 +1,5 @@
 export type Frequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
-export type RunResult = 'created' | 'skipped' | 'failed';
+export type RunResult = 'created' | 'reopened' | 'skipped' | 'failed';
 export type FieldKind = 'bundle' | 'user' | 'period' | 'date' | 'integer' | 'float' | 'text';
 
 export interface Schedule {
@@ -13,6 +13,7 @@ export interface Schedule {
   startDate: string;
   endDate: string | null;
   skipIfOpen: boolean;
+  reuseIssue: boolean;
   timeZone?: string;
   reporter?: string;
   nextRun?: number | null;

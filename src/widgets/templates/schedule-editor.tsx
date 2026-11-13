@@ -212,13 +212,24 @@ export const ScheduleEditor: React.FC<Props> = ({api, schedule, onChange, onNext
         />
       </Row>
 
+      <Row label={t('whenDue')}>
+        <ButtonGroup>
+          <Button active={!schedule.reuseIssue} onClick={() => update({reuseIssue: false})}>{t('dueCreate')}</Button>
+          <Button active={schedule.reuseIssue} onClick={() => update({reuseIssue: true, skipIfOpen: false})}>{t('dueReuse')}</Button>
+        </ButtonGroup>
+      </Row>
+
       <Row label="">
-        <Checkbox
-          label={t('skipIfOpen')}
-          help={t('skipIfOpenHint')}
-          checked={schedule.skipIfOpen}
-          onChange={event => update({skipIfOpen: event.target.checked})}
-        />
+        {schedule.reuseIssue
+          ? <span className="it-muted">{t('reuseHint')}</span>
+          : (
+            <Checkbox
+              label={t('skipIfOpen')}
+              help={t('skipIfOpenHint')}
+              checked={schedule.skipIfOpen}
+              onChange={event => update({skipIfOpen: event.target.checked})}
+            />
+          )}
       </Row>
 
       <Row label={t('nextDates')}>

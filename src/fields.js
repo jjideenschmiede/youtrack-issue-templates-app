@@ -248,6 +248,41 @@ function apply(issue, project, entries, context) {
   return warnings;
 }
 
+function openValue(field) {
+  let found = null;
+  const consider = (value) => {
+    if (!found && value && !value.isResolved && !value.isArchived) {
+      found = value;
+    }
+  };
+  [field.defaultValues, field.values].forEach((values) => {
+    if (values && typeof values.forEach === 'function') {
+      values.forEach(consider);
+    }
+  });
+  return found;
+}
+
+function reopen(issue, project) {
+  let open = true;
+  project.fields.forEach((field) => {
+    if (baseType(field) !== 'state') {
+      return;
+    }
+    const current = issue.fields[field.name];
+    if (!current || !current.isResolved) {
+      return;
+    }
+    const value = openValue(field);
+    if (value) {
+      issue.fields[field.name] = value;
+    } else {
+      open = false;
+    }
+  });
+  return open;
+}
+
 function validate(project, entries, lang) {
   const warnings = [];
   const warn = (key, params) => warnings.push(i18n.translate(lang, key, params));
@@ -286,6 +321,7 @@ module.exports = {
   apply: apply,
   dateDefaults: dateDefaults,
   describe: describe,
+  reopen: reopen,
   snapshot: snapshot,
   validate: validate
 };

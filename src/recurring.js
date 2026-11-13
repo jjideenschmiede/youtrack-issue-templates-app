@@ -65,13 +65,24 @@ function notifyFailure(project, template, reason) {
   }
 }
 
-function createOccurrence(project, template) {
+function reusableIssue(project, template) {
+  const id = template.schedule.lastIssue;
+  const issue = id ? entities.Issue.findById(id) : null;
+  const usable = issue && issue.project && issue.project.key === project.key
+    && issue.extensionProperties.issueTemplateId === template.id;
+  return usable ? issue : null;
+}
+
+function createOccurrence(project, template, reused) {
   const current = template.schedule;
   const reporter = reporterFor(template, project);
   const lang = i18n.normalizeLanguage(reporter && reporter.language);
   const date = current.nextDate || common.clock(current.timeZone).localDate(current.nextRun);
-  const result = creator.createIssue(project, template, reporter, {date: date, lang: lang});
-  current.lastResult = 'created';
+  const context = {date: date, lang: lang};
+  const result = reused
+    ? creator.reopenIssue(reused, project, template, reporter, context)
+    : creator.createIssue(project, template, reporter, context);
+  current.lastResult = reused ? 'reopened' : 'created';
   current.lastIssue = creator.describeIssue(result.issue).id;
   current.lastMessage = result.warnings.length > 0 ? result.warnings.join('\n').slice(0, MAX_MESSAGE) : null;
 }
@@ -80,11 +91,13 @@ function run(project, template, now) {
   const current = template.schedule;
   current.lastRun = now;
   try {
-    if (current.skipIfOpen && hasOpenIssue(project, template)) {
+    const reused = current.reuseIssue ? reusableIssue(project, template) : null;
+    const open = reused ? !reused.isResolved : current.skipIfOpen && hasOpenIssue(project, template);
+    if (open) {
       current.lastResult = 'skipped';
       current.lastMessage = null;
     } else {
-      createOccurrence(project, template);
+      createOccurrence(project, template, reused);
     }
   } catch (e) {
     current.lastResult = 'failed';
@@ -98,7 +111,7 @@ function run(project, template, now) {
 }
 
 exports.rule = entities.Issue.onSchedule({
-  title: 'Create recurring issues from templates',
+  title: 'Create or reopen recurring issues from templates',
   cron: '0 0 * * * ?',
   search: dueQuery,
   muteUpdateNotifications: true,
