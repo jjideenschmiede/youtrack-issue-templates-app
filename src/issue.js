@@ -16,7 +16,11 @@ function recurringOf(template, issue) {
   if (!current || !current.reuseIssue || current.lastIssue !== issue.id) {
     return null;
   }
+  const succeeded = current.lastResult === 'created' || current.lastResult === 'reopened';
+  const opened = current.lastOpened || (succeeded ? current.lastRun : null) || null;
   return {
+    opened: opened,
+    openedResult: opened ? current.lastOpenedResult || current.lastResult : null,
     schedule: {
       frequency: current.frequency,
       interval: current.interval,
@@ -28,8 +32,8 @@ function recurringOf(template, issue) {
     },
     active: common.isActive(template),
     nextRun: current.nextRun || null,
-    lastRun: current.lastRun || null,
-    lastResult: current.lastResult || null
+    lastRun: succeeded ? null : current.lastRun || null,
+    lastResult: succeeded ? null : current.lastResult || null
   };
 }
 

@@ -142,6 +142,10 @@ export async function findDraft(
   return {id: null, error};
 }
 
+export function templatesUrl(baseUrl: string, projectKey: string): string {
+  return `${baseUrl}/projects/${encodeURIComponent(projectKey)}?widget=issue-templates:Templates`;
+}
+
 export function draftUrl(baseUrl: string, projectKey: string, draftId: string): string {
   return `${baseUrl}/newIssue?project=${encodeURIComponent(projectKey)}&draftId=${encodeURIComponent(draftId)}`;
 }

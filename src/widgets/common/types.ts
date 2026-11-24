@@ -22,6 +22,8 @@ export interface Schedule {
   lastIssue?: string | null;
   lastResult?: RunResult | null;
   lastMessage?: string | null;
+  lastOpened?: number | null;
+  lastOpenedResult?: 'created' | 'reopened' | null;
 }
 
 export type ScheduleRhythm = Pick<Schedule, 'frequency' | 'interval' | 'weekdays' | 'monthDay' | 'month' | 'time' | 'timeZone'>;
@@ -114,8 +116,10 @@ export interface IssueOrigin {
     schedule: ScheduleRhythm;
     active: boolean;
     nextRun: number | null;
+    opened: number | null;
+    openedResult: 'created' | 'reopened' | null;
     lastRun: number | null;
-    lastResult: RunResult | null;
+    lastResult: 'skipped' | 'failed' | null;
   } | null;
 }
 

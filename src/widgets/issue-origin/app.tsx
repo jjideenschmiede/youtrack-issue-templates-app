@@ -1,27 +1,19 @@
-import React, {memo, useEffect, useMemo, useState} from 'react';
+import React, {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import Link from '@jetbrains/ring-ui-built/components/link/link';
 import LoaderInline from '@jetbrains/ring-ui-built/components/loader-inline/loader-inline';
 import type {HostAPI} from '../../../@types/globals';
-import {createApi, loadBaseUrl} from '../common/api';
+import {createApi, loadBaseUrl, templatesUrl} from '../common/api';
 import {t} from '../common/i18n';
 import type {MessageKey} from '../common/i18n';
 import {describeSchedule, formatTimestamp} from '../common/format';
-import type {IssueOrigin, RunResult} from '../common/types';
+import type {IssueOrigin} from '../common/types';
 
 interface Props {
   host: HostAPI;
+  updates: EventTarget;
 }
 
-const LAST_RUN: Record<RunResult, MessageKey> = {
-  created: 'originCreatedOn',
-  reopened: 'originReopened',
-  skipped: 'originSkipped',
-  failed: 'originFailed'
-};
-
-function templatesUrl(baseUrl: string, projectKey: string): string {
-  return `${baseUrl}/projects/${encodeURIComponent(projectKey)}?widget=issue-templates:Templates`;
-}
+const REFRESH_DELAY = 800;
 
 const Empty: React.FC<{message: MessageKey}> = ({message}) => (
   <div className="empty">
@@ -30,35 +22,70 @@ const Empty: React.FC<{message: MessageKey}> = ({message}) => (
   </div>
 );
 
-const AppComponent: React.FC<Props> = ({host}) => {
+const AppComponent: React.FC<Props> = ({host, updates}) => {
   const api = useMemo(() => createApi(host), [host]);
   const [origin, setOrigin] = useState<IssueOrigin | null>(null);
   const [baseUrl, setBaseUrl] = useState('');
   const [failed, setFailed] = useState(false);
+  const loading = useRef(false);
+
+  const load = useCallback(async () => {
+    if (loading.current) {
+      return;
+    }
+    loading.current = true;
+    try {
+      setOrigin(await api.origin());
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      loading.current = false;
+    }
+  }, [api]);
 
   useEffect(() => {
-    api.origin().then(setOrigin).catch(() => setFailed(true));
-    loadBaseUrl(host).then(setBaseUrl);
-  }, [api, host]);
+    load();
+  }, [load]);
 
-  if (failed) {
-    return <div className="origin it-muted">{t('originLoadFailed')}</div>;
-  }
+  useEffect(() => {
+    let timer: number | undefined;
+    const refresh = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(load, REFRESH_DELAY);
+    };
+    updates.addEventListener('update', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      updates.removeEventListener('update', refresh);
+    };
+  }, [load, updates]);
+
+  const linkable = !!origin?.template && origin.canUse;
+  useEffect(() => {
+    if (linkable && !baseUrl) {
+      loadBaseUrl(host).then(setBaseUrl);
+    }
+  }, [host, linkable, baseUrl]);
+
   if (!origin) {
-    return <div className="origin"><LoaderInline/></div>;
+    return failed
+      ? <div className="origin it-muted">{t('originLoadFailed')}</div>
+      : <div className="origin"><LoaderInline/></div>;
   }
   if (!origin.fromTemplate) {
     return <Empty message="originNone"/>;
   }
-  if (!origin.template) {
+  const template = origin.template;
+  if (!template) {
     return <Empty message="originMissing"/>;
   }
 
   const recurring = origin.recurring;
   const timeZone = recurring?.schedule.timeZone;
-  const name = origin.canUse && baseUrl
-    ? <Link href={templatesUrl(baseUrl, origin.project.key)} target="_blank" rel="noopener noreferrer">{origin.template.name}</Link>
-    : <strong>{origin.template.name}</strong>;
+  const name = linkable && baseUrl
+    ? <Link href={templatesUrl(baseUrl, origin.project.key)} target="_blank" rel="noopener noreferrer">{template.name}</Link>
+    : <strong>{template.name}</strong>;
 
   return (
     <div className="origin">
@@ -68,9 +95,14 @@ const AppComponent: React.FC<Props> = ({host}) => {
       </div>
       {recurring && (
         <div className="origin-line it-muted">
+          {recurring.opened && (
+            <span>
+              {t(recurring.openedResult === 'created' ? 'originCreatedOn' : 'originReopened', {date: formatTimestamp(recurring.opened, timeZone)})}
+            </span>
+          )}
           {recurring.lastRun && recurring.lastResult && (
             <span className={recurring.lastResult === 'failed' ? 'it-error' : undefined}>
-              {t(LAST_RUN[recurring.lastResult], {date: formatTimestamp(recurring.lastRun, timeZone)})}
+              {t(recurring.lastResult === 'failed' ? 'originFailed' : 'originSkipped', {date: formatTimestamp(recurring.lastRun, timeZone)})}
             </span>
           )}
           <span>

@@ -4,6 +4,11 @@ import {mount} from '../common/theme-root';
 import {App} from './app';
 import './app.css';
 
-const host = await YTApp.register() as HostAPI;
+const updates = new EventTarget();
+const host = await YTApp.register({
+  onUpdateEntity: () => {
+    updates.dispatchEvent(new Event('update'));
+  }
+}) as HostAPI;
 
-mount(<App host={host}/>);
+mount(<App host={host} updates={updates}/>);
