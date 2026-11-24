@@ -11,8 +11,56 @@ function tagNames(issue) {
   return names;
 }
 
+function recurringOf(template, issue) {
+  const current = template.schedule;
+  if (!current || !current.reuseIssue || current.lastIssue !== issue.id) {
+    return null;
+  }
+  const succeeded = current.lastResult === 'created' || current.lastResult === 'reopened';
+  const opened = current.lastOpened || (succeeded ? current.lastRun : null) || null;
+  return {
+    opened: opened,
+    openedResult: opened ? current.lastOpenedResult || current.lastResult : null,
+    schedule: {
+      frequency: current.frequency,
+      interval: current.interval,
+      weekdays: current.weekdays,
+      monthDay: current.monthDay,
+      month: current.month,
+      time: current.time,
+      timeZone: current.timeZone
+    },
+    active: common.isActive(template),
+    nextRun: current.nextRun || null,
+    lastRun: succeeded ? null : current.lastRun || null,
+    lastResult: succeeded ? null : current.lastResult || null
+  };
+}
+
+function originOf(issue, user) {
+  const project = issue.project;
+  const id = issue.extensionProperties.issueTemplateId;
+  const template = id ? common.readTemplates(project).find((entry) => entry.id === id) : null;
+  return {
+    project: {key: project.key, name: project.name},
+    canUse: common.canUse(user, project),
+    fromTemplate: !!id,
+    template: template ? {id: template.id, name: template.name} : null,
+    recurring: template ? recurringOf(template, issue) : null
+  };
+}
+
 exports.httpHandler = {
   endpoints: [
+    {
+      scope: 'issue',
+      method: 'GET',
+      path: 'origin',
+      permissions: ['READ_ISSUE'],
+      handle: (ctx) => {
+        common.respond(ctx, () => originOf(ctx.issue, ctx.currentUser));
+      }
+    },
     {
       scope: 'issue',
       method: 'GET',

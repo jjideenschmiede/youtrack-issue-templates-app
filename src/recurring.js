@@ -73,16 +73,18 @@ function reusableIssue(project, template) {
   return usable ? issue : null;
 }
 
-function createOccurrence(project, template, reused) {
+function createOccurrence(project, template, reused, now) {
   const current = template.schedule;
   const reporter = reporterFor(template, project);
   const lang = i18n.normalizeLanguage(reporter && reporter.language);
   const date = current.nextDate || common.clock(current.timeZone).localDate(current.nextRun);
   const context = {date: date, lang: lang};
   const result = reused
-    ? creator.reopenIssue(reused, project, template, reporter, context)
+    ? creator.reopenIssue(reused, project, template, context)
     : creator.createIssue(project, template, reporter, context);
   current.lastResult = reused ? 'reopened' : 'created';
+  current.lastOpened = now;
+  current.lastOpenedResult = current.lastResult;
   current.lastIssue = creator.describeIssue(result.issue).id;
   current.lastMessage = result.warnings.length > 0 ? result.warnings.join('\n').slice(0, MAX_MESSAGE) : null;
 }
@@ -97,7 +99,7 @@ function run(project, template, now) {
       current.lastResult = 'skipped';
       current.lastMessage = null;
     } else {
-      createOccurrence(project, template, reused);
+      createOccurrence(project, template, reused, now);
     }
   } catch (e) {
     current.lastResult = 'failed';

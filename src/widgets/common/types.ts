@@ -22,7 +22,11 @@ export interface Schedule {
   lastIssue?: string | null;
   lastResult?: RunResult | null;
   lastMessage?: string | null;
+  lastOpened?: number | null;
+  lastOpenedResult?: 'created' | 'reopened' | null;
 }
+
+export type ScheduleRhythm = Pick<Schedule, 'frequency' | 'interval' | 'weekdays' | 'monthDay' | 'month' | 'time' | 'timeZone'>;
 
 export interface TemplateField {
   name: string;
@@ -101,6 +105,22 @@ export interface Occurrence {
 export interface Preview {
   timeZone: string;
   occurrences: Occurrence[];
+}
+
+export interface IssueOrigin {
+  project: ProjectRef;
+  canUse: boolean;
+  fromTemplate: boolean;
+  template: {id: string; name: string} | null;
+  recurring: {
+    schedule: ScheduleRhythm;
+    active: boolean;
+    nextRun: number | null;
+    opened: number | null;
+    openedResult: 'created' | 'reopened' | null;
+    lastRun: number | null;
+    lastResult: 'skipped' | 'failed' | null;
+  } | null;
 }
 
 export interface IssueSnapshot {

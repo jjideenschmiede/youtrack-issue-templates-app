@@ -1,6 +1,7 @@
 type AppAPI = {
   onRefresh?: () => void;
   onConfigure?: () => void;
+  onUpdateEntity?: (entity: unknown) => void;
 }
 
 import type AlertType from '@jetbrains/ring-ui-built/components/alert/alert';

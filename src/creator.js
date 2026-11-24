@@ -38,13 +38,12 @@ function createIssue(project, template, reporter, context) {
   return {issue: issue, warnings: fill(issue, project, template, context)};
 }
 
-function reopenIssue(issue, project, template, author, context) {
+function reopenIssue(issue, project, template, context) {
   issue.summary = summaryFor(template, context);
   const warnings = fields.apply(issue, project, template.fields, context);
   if (!fields.reopen(issue, project)) {
     throw new Error(i18n.translate(context.lang, 'reopenUnavailable'));
   }
-  issue.addComment(i18n.translate(context.lang, 'reopenComment', placeholders.values(context.date, context.lang)), author);
   return {issue: issue, warnings: warnings};
 }
 

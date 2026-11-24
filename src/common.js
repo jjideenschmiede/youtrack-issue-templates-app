@@ -286,7 +286,9 @@ function cleanSchedule(input, previous, user) {
     lastRun: previous ? previous.lastRun || null : null,
     lastIssue: previous ? previous.lastIssue || null : null,
     lastResult: previous ? previous.lastResult || null : null,
-    lastMessage: previous ? previous.lastMessage || null : null
+    lastMessage: previous ? previous.lastMessage || null : null,
+    lastOpened: previous ? previous.lastOpened || null : null,
+    lastOpenedResult: previous ? previous.lastOpenedResult || null : null
   });
 }
 
@@ -360,6 +362,7 @@ function listResponse(project, user) {
 module.exports = {
   cleanFields: cleanFields,
   canManage: canManage,
+  canUse: canUse,
   clock: clock,
   deleteTemplate: deleteTemplate,
   findTemplate: findTemplate,

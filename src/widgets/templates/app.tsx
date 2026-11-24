@@ -4,7 +4,7 @@ import Banner from '@jetbrains/ring-ui-built/components/banner/banner';
 import LoaderInline from '@jetbrains/ring-ui-built/components/loader-inline/loader-inline';
 import confirm from '@jetbrains/ring-ui-built/components/confirm-service/confirm-service';
 import type {HostAPI} from '../../../@types/globals';
-import {ApiError, createApi, draftUrl, findDraft, loadBaseUrl, loadRequiredFields, loadTags, missingRequired, openUrl} from '../common/api';
+import {ApiError, createApi, draftUrl, findDraft, loadBaseUrl, loadRequiredFields, loadTags, missingRequired, openUrl, takeRememberedTemplate} from '../common/api';
 import type {RequiredField} from '../common/api';
 import {enterModal, exitModal} from '../common/modal';
 import {t} from '../common/i18n';
@@ -95,6 +95,19 @@ const AppComponent: React.FC<Props> = ({host}) => {
   const openEditor = useCallback((template: Template) => {
     setView({mode: 'edit', template});
   }, []);
+
+  const projectKey = data?.project.key;
+  useEffect(() => {
+    if (!projectKey || !canManage) {
+      return;
+    }
+    takeRememberedTemplate(host, projectKey).then(id => {
+      const template = id ? data?.templates.find(entry => entry.id === id) : null;
+      if (template) {
+        openEditor(template);
+      }
+    });
+  }, [host, projectKey, canManage, data, openEditor]);
 
   const save = useCallback(async (template: Template) => {
     const result = await api.save(template);

@@ -1,6 +1,6 @@
 import type {HostAPI} from '../../../@types/globals';
 import {lang, t} from './i18n';
-import type {CreatedDraft, CreatedIssue, FieldSchema, IssueSnapshot, Preview, Revision, Schedule, Template, TemplateField, TemplateList} from './types';
+import type {CreatedDraft, CreatedIssue, FieldSchema, IssueOrigin, IssueSnapshot, Preview, Revision, Schedule, Template, TemplateField, TemplateList} from './types';
 
 type Result<T> = T & {error?: string};
 type Params = {method?: string; body?: unknown; scope?: boolean};
@@ -142,6 +142,38 @@ export async function findDraft(
   return {id: null, error};
 }
 
+const PENDING_TEMPLATE_KEY = 'openTemplate';
+const PENDING_TEMPLATE_TTL = 120000;
+
+export async function rememberTemplate(host: HostAPI, projectKey: string, id: string): Promise<void> {
+  try {
+    await host.storage.setItem(PENDING_TEMPLATE_KEY, JSON.stringify({project: projectKey, id, at: Date.now()}));
+  } catch {
+    return;
+  }
+}
+
+export async function takeRememberedTemplate(host: HostAPI, projectKey: string): Promise<string | null> {
+  try {
+    const stored = await host.storage.getItem(PENDING_TEMPLATE_KEY);
+    if (!stored) {
+      return null;
+    }
+    const pending = JSON.parse(stored) as {project?: string; id?: string; at?: number};
+    if (pending.project !== projectKey) {
+      return null;
+    }
+    await host.storage.removeItem(PENDING_TEMPLATE_KEY);
+    return pending.id && Date.now() - (pending.at ?? 0) < PENDING_TEMPLATE_TTL ? pending.id : null;
+  } catch {
+    return null;
+  }
+}
+
+export function templatesUrl(baseUrl: string, projectKey: string): string {
+  return `${baseUrl}/projects/${encodeURIComponent(projectKey)}?widget=issue-templates:Templates`;
+}
+
 export function draftUrl(baseUrl: string, projectKey: string, draftId: string): string {
   return `${baseUrl}/newIssue?project=${encodeURIComponent(projectKey)}&draftId=${encodeURIComponent(draftId)}`;
 }
@@ -174,6 +206,7 @@ export function createApi(host: HostAPI) {
     createDraft: (id: string, defaults: TemplateField[] = []) =>
       post<CreatedDraft>('templates/draft', {id, defaults, timeZone: browserTimeZone}),
     snapshot: () => request<IssueSnapshot>(host, 'issue/snapshot'),
+    origin: () => request<IssueOrigin>(host, 'issue/origin'),
     saveFromIssue: (template: Omit<Template, 'id' | 'schedule'>) =>
       post<{template: {id: string; name: string}}>('issue/save', {template})
   };
