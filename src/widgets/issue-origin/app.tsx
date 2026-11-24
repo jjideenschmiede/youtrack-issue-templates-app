@@ -2,7 +2,7 @@ import React, {memo, useCallback, useEffect, useMemo, useRef, useState} from 're
 import Link from '@jetbrains/ring-ui-built/components/link/link';
 import LoaderInline from '@jetbrains/ring-ui-built/components/loader-inline/loader-inline';
 import type {HostAPI} from '../../../@types/globals';
-import {createApi, loadBaseUrl, templatesUrl} from '../common/api';
+import {createApi, loadBaseUrl, openUrl, rememberTemplate, templatesUrl} from '../common/api';
 import {t} from '../common/i18n';
 import type {MessageKey} from '../common/i18n';
 import {describeSchedule, formatTimestamp} from '../common/format';
@@ -81,10 +81,17 @@ const AppComponent: React.FC<Props> = ({host, updates}) => {
     return <Empty message="originMissing"/>;
   }
 
+  const url = templatesUrl(baseUrl, origin.project.key);
+  const openTemplate = async (event: React.MouseEvent) => {
+    event.preventDefault();
+    await rememberTemplate(host, origin.project.key, template.id);
+    openUrl(url);
+  };
+
   const recurring = origin.recurring;
   const timeZone = recurring?.schedule.timeZone;
   const name = linkable && baseUrl
-    ? <Link href={templatesUrl(baseUrl, origin.project.key)} target="_blank" rel="noopener noreferrer">{template.name}</Link>
+    ? <Link href={url} onClick={openTemplate}>{template.name}</Link>
     : <strong>{template.name}</strong>;
 
   return (
