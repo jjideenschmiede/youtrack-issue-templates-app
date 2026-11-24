@@ -117,6 +117,7 @@ export const TemplateEditor: React.FC<Props> = ({api, host, baseUrl, template, s
   const summaryRef = useRef<HTMLInputElement | null>(null);
   const descriptionRef = useRef<HTMLTextAreaElement | null>(null);
   const lastTarget = useRef<TextTarget>('summary');
+  const removedSchedule = useRef<Schedule | null>(null);
   const timeZone = browserTimeZone || defaultTimeZone;
 
   const update = (patch: Partial<Template>) => setDraft(previous => ({...previous, ...patch}));
@@ -126,11 +127,12 @@ export const TemplateEditor: React.FC<Props> = ({api, host, baseUrl, template, s
   );
   const previewDate = draft.schedule?.enabled && nextDate ? nextDate : toDateKey(new Date());
 
-  const toggleSchedule = (enabled: boolean) => {
-    if (draft.schedule) {
-      update({schedule: {...draft.schedule, enabled}});
-    } else if (enabled) {
-      update({schedule: defaultSchedule(timeZone)});
+  const toggleSchedule = (scheduled: boolean) => {
+    if (scheduled) {
+      update({schedule: removedSchedule.current ?? defaultSchedule(timeZone)});
+    } else {
+      removedSchedule.current = draft.schedule;
+      update({schedule: null});
     }
   };
 
@@ -273,11 +275,11 @@ export const TemplateEditor: React.FC<Props> = ({api, host, baseUrl, template, s
           size={InputSize.FULL}
         />
 
-        <Section title={t('scheduleSection')} hint={t('recurringHint')} defaultOpen={!!template.schedule?.enabled} keepMounted>
-          <Toggle checked={!!draft.schedule?.enabled} onChange={event => toggleSchedule(event.target.checked)}>
+        <Section title={t('scheduleSection')} hint={t('recurringHint')} defaultOpen={!!template.schedule} keepMounted>
+          <Toggle checked={!!draft.schedule} onChange={event => toggleSchedule(event.target.checked)}>
             {t('recurring')}
           </Toggle>
-          {draft.schedule?.enabled && (
+          {draft.schedule && (
             <ScheduleEditor api={api} schedule={draft.schedule} onChange={schedule => update({schedule})} onNextDate={setNextDate}/>
           )}
         </Section>
