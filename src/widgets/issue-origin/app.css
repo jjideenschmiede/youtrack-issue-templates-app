@@ -16,15 +16,16 @@
 
 .empty {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  gap: calc(var(--ring-unit) * 1.5);
-  padding: calc(var(--ring-unit) * 2) 0;
-  text-align: center;
+  gap: calc(var(--ring-unit) / 2) calc(var(--ring-unit) * 1.5);
+  padding: var(--ring-unit) 0;
+  color: var(--ring-secondary-color);
 }
 
 .empty-face {
-  font-size: 19px;
+  color: var(--ring-text-color);
+  font-size: 16px;
   font-weight: 600;
   line-height: var(--ring-line-height);
   white-space: nowrap;
