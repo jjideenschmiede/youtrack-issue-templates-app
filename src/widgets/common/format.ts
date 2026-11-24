@@ -1,5 +1,5 @@
 import {locale, t} from './i18n';
-import type {Schedule} from './types';
+import type {ScheduleRhythm} from './types';
 
 export const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7];
 export const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -46,7 +46,7 @@ function dayLabel(monthDay: number | null): string {
   return monthDay === -1 || monthDay === null ? t('scheduleLastDay') : t('dayOrdinal', {day: monthDay});
 }
 
-function baseDescription(schedule: Schedule): string {
+function baseDescription(schedule: ScheduleRhythm): string {
   const n = schedule.interval;
   const single = n === 1;
   if (schedule.frequency === 'daily') {
@@ -65,6 +65,6 @@ function baseDescription(schedule: Schedule): string {
   return single ? t('scheduleYearly', {day, month}) : t('scheduleEveryYears', {n, day, month});
 }
 
-export function describeSchedule(schedule: Schedule): string {
+export function describeSchedule(schedule: ScheduleRhythm): string {
   return t('scheduleAt', {schedule: baseDescription(schedule), time: schedule.time});
 }

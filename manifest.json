@@ -38,6 +38,17 @@
         "width": 480,
         "height": 320
       }
+    },
+    {
+      "key": "issue-origin",
+      "name": "Template",
+      "indexPath": "issue-origin/index.html",
+      "extensionPoint": "ISSUE_ABOVE_ACTIVITY_STREAM",
+      "description": "Shows project administrators which template an issue was created from and, for recurring issues, when it was last reopened and when it is due next.",
+      "guard": "({entity}) => entity.draft !== true",
+      "permissions": [
+        "UPDATE_PROJECT"
+      ]
     }
   ]
 }

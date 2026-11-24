@@ -11,8 +11,52 @@ function tagNames(issue) {
   return names;
 }
 
+function recurringOf(template, issue) {
+  const current = template.schedule;
+  if (!current || !current.reuseIssue || current.lastIssue !== issue.id) {
+    return null;
+  }
+  return {
+    schedule: {
+      frequency: current.frequency,
+      interval: current.interval,
+      weekdays: current.weekdays,
+      monthDay: current.monthDay,
+      month: current.month,
+      time: current.time,
+      timeZone: current.timeZone
+    },
+    active: common.isActive(template),
+    nextRun: current.nextRun || null,
+    lastRun: current.lastRun || null,
+    lastResult: current.lastResult || null
+  };
+}
+
+function originOf(issue, user) {
+  const project = issue.project;
+  const id = issue.extensionProperties.issueTemplateId;
+  const template = id ? common.readTemplates(project).find((entry) => entry.id === id) : null;
+  return {
+    project: {key: project.key, name: project.name},
+    canUse: common.canUse(user, project),
+    fromTemplate: !!id,
+    template: template ? {id: template.id, name: template.name} : null,
+    recurring: template ? recurringOf(template, issue) : null
+  };
+}
+
 exports.httpHandler = {
   endpoints: [
+    {
+      scope: 'issue',
+      method: 'GET',
+      path: 'origin',
+      permissions: ['READ_ISSUE'],
+      handle: (ctx) => {
+        common.respond(ctx, () => originOf(ctx.issue, ctx.currentUser));
+      }
+    },
     {
       scope: 'issue',
       method: 'GET',

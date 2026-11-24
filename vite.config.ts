@@ -48,7 +48,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         templates: resolve(__dirname, 'src/widgets/templates/index.html'),
-        saveAsTemplate: resolve(__dirname, 'src/widgets/save-as-template/index.html')
+        saveAsTemplate: resolve(__dirname, 'src/widgets/save-as-template/index.html'),
+        issueOrigin: resolve(__dirname, 'src/widgets/issue-origin/index.html')
       }
     }
   }

@@ -24,6 +24,8 @@ export interface Schedule {
   lastMessage?: string | null;
 }
 
+export type ScheduleRhythm = Pick<Schedule, 'frequency' | 'interval' | 'weekdays' | 'monthDay' | 'month' | 'time' | 'timeZone'>;
+
 export interface TemplateField {
   name: string;
   values: string[];
@@ -101,6 +103,20 @@ export interface Occurrence {
 export interface Preview {
   timeZone: string;
   occurrences: Occurrence[];
+}
+
+export interface IssueOrigin {
+  project: ProjectRef;
+  canUse: boolean;
+  fromTemplate: boolean;
+  template: {id: string; name: string} | null;
+  recurring: {
+    schedule: ScheduleRhythm;
+    active: boolean;
+    nextRun: number | null;
+    lastRun: number | null;
+    lastResult: RunResult | null;
+  } | null;
 }
 
 export interface IssueSnapshot {

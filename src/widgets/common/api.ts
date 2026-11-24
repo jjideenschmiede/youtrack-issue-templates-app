@@ -1,6 +1,6 @@
 import type {HostAPI} from '../../../@types/globals';
 import {lang, t} from './i18n';
-import type {CreatedDraft, CreatedIssue, FieldSchema, IssueSnapshot, Preview, Revision, Schedule, Template, TemplateField, TemplateList} from './types';
+import type {CreatedDraft, CreatedIssue, FieldSchema, IssueOrigin, IssueSnapshot, Preview, Revision, Schedule, Template, TemplateField, TemplateList} from './types';
 
 type Result<T> = T & {error?: string};
 type Params = {method?: string; body?: unknown; scope?: boolean};
@@ -174,6 +174,7 @@ export function createApi(host: HostAPI) {
     createDraft: (id: string, defaults: TemplateField[] = []) =>
       post<CreatedDraft>('templates/draft', {id, defaults, timeZone: browserTimeZone}),
     snapshot: () => request<IssueSnapshot>(host, 'issue/snapshot'),
+    origin: () => request<IssueOrigin>(host, 'issue/origin'),
     saveFromIssue: (template: Omit<Template, 'id' | 'schedule'>) =>
       post<{template: {id: string; name: string}}>('issue/save', {template})
   };

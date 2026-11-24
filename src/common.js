@@ -360,6 +360,7 @@ function listResponse(project, user) {
 module.exports = {
   cleanFields: cleanFields,
   canManage: canManage,
+  canUse: canUse,
   clock: clock,
   deleteTemplate: deleteTemplate,
   findTemplate: findTemplate,

@@ -80,7 +80,7 @@ function createOccurrence(project, template, reused) {
   const date = current.nextDate || common.clock(current.timeZone).localDate(current.nextRun);
   const context = {date: date, lang: lang};
   const result = reused
-    ? creator.reopenIssue(reused, project, template, reporter, context)
+    ? creator.reopenIssue(reused, project, template, context)
     : creator.createIssue(project, template, reporter, context);
   current.lastResult = reused ? 'reopened' : 'created';
   current.lastIssue = creator.describeIssue(result.issue).id;
