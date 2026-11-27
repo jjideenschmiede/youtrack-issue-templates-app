@@ -34,6 +34,7 @@ The App adds a "Templates" tab to every project it is attached to. Templates bel
 - Recurring issues: daily, weekly on selected weekdays, monthly on a day of the month or the last day, or yearly, each with an interval (e.g. every 2 weeks), a start and end date and a time of day
 - Optional: reopen the same issue every time instead of creating a new one, for chores like watering the plants
 - Optional: skip a recurring issue while the last issue from the same template is still unresolved, so issues don't pile up
+- Pause and resume a recurring schedule from the list of templates or the editor, without losing its settings
 - Placeholders for the date of the issue in summary and description, e.g. `Invoice run {prevMonthName} {prevMonthYear}`, inserted from a menu next to the summary
 - Date fields relative to the creation date, e.g. a due date 5 days after creation
 - Preview of the next issue with rendered Markdown and replaced placeholders
@@ -91,6 +92,7 @@ Recurring issues are created by an hourly scheduled rule of the app. YouTrack ru
 - Recurring issues are created with the person who last saved the schedule as reporter. If this user is banned, the project lead is used.
 - With "Skip while the last issue from this template is still unresolved", no new issue is created as long as the previous one is open. The next issue is created at the next regular time after it is resolved.
 - With "Reopen the same issue", the schedule keeps using the issue it created last. When that issue is resolved at the due time, it is reopened: the summary and the fields of the template are applied again, so it returns to the state of the template, date fields move on and placeholders are updated. Without a state in the template, the default state of the project is used. The description, comments and tags of the issue are kept. Project administrators see a "Template" section above the activity stream of every issue. It shows which template the issue belongs to and, for recurring issues, when it was last reopened and when it is due next. While the issue is still unresolved, nothing happens. If the issue was deleted or moved to another project, a new one is created and used from then on.
+- A schedule can be paused and resumed with the button in the list of templates or with the status switch in the editor. No issues are created while it is paused, and the settings are kept. Turning the schedule off in the editor removes it and turns the template back into a regular one.
 - If YouTrack or the app was disabled for a while, missed occurrences are not created afterwards. The next issue is created at the next regular time.
 - The list of templates shows the next and the last issue of every schedule. Errors and fields that could not be set are shown there as well.
 - If a recurring issue cannot be created, the creator of the template gets an e-mail notification from YouTrack, so YouTrack needs a configured mail server. If the creator is banned or has no e-mail address, the person who saved the schedule or the project lead is notified instead.

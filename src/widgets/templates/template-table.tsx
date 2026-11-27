@@ -7,11 +7,13 @@ import updateIcon from '@jetbrains/icons/update';
 import pencilIcon from '@jetbrains/icons/pencil';
 import trashIcon from '@jetbrains/icons/trash';
 import copyIcon from '@jetbrains/icons/copy';
+import pauseIcon from '@jetbrains/icons/pause';
+import playIcon from '@jetbrains/icons/play';
 import {t} from '../common/i18n';
 import {describeSchedule, formatTimestamp} from '../common/format';
 import type {Schedule, Template} from '../common/types';
 
-export type RowAction = 'create' | 'draft' | 'edit' | 'duplicate' | 'delete';
+export type RowAction = 'create' | 'draft' | 'edit' | 'toggle' | 'duplicate' | 'delete';
 
 interface Props {
   templates: Template[];
@@ -87,6 +89,17 @@ export const TemplateTable: React.FC<Props> = ({templates, canManage, busy, base
                 {canManage && (
                   <span className="table-icons">
                     <Button inline icon={pencilIcon} title={t('edit')} aria-label={t('edit')} disabled={disabled} onClick={() => onAction(template, 'edit')}/>
+                    {schedule && (
+                      <Button
+                        inline
+                        icon={schedule.enabled ? pauseIcon : playIcon}
+                        title={schedule.enabled ? t('pauseSchedule') : t('resumeSchedule')}
+                        aria-label={schedule.enabled ? t('pauseSchedule') : t('resumeSchedule')}
+                        disabled={disabled}
+                        loader={rowBusy === 'toggle'}
+                        onClick={() => onAction(template, 'toggle')}
+                      />
+                    )}
                     <Button inline icon={copyIcon} title={t('duplicate')} aria-label={t('duplicate')} disabled={disabled} onClick={() => onAction(template, 'duplicate')}/>
                     <Button inline icon={trashIcon} title={t('delete')} aria-label={t('delete')} disabled={disabled} loader={rowBusy === 'delete'} onClick={() => onAction(template, 'delete')}/>
                   </span>

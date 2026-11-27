@@ -133,6 +133,13 @@ export const ScheduleEditor: React.FC<Props> = ({api, schedule, onChange, onNext
 
   return (
     <div className="schedule">
+      <Row label={t('scheduleStatus')}>
+        <ButtonGroup>
+          <Button active={schedule.enabled} onClick={() => update({enabled: true})}>{t('scheduleActive')}</Button>
+          <Button active={!schedule.enabled} onClick={() => update({enabled: false})}>{t('paused')}</Button>
+        </ButtonGroup>
+      </Row>
+
       <Row label={t('repeat')}>
         <Select<Item<Frequency>>
           data={frequencyItems}
@@ -233,7 +240,9 @@ export const ScheduleEditor: React.FC<Props> = ({api, schedule, onChange, onNext
       </Row>
 
       <Row label={t('nextDates')}>
-        <PreviewLine api={api} schedule={schedule} onNextDate={onNextDate}/>
+        {schedule.enabled
+          ? <PreviewLine api={api} schedule={schedule} onNextDate={onNextDate}/>
+          : <span className="it-muted">{t('pausedHint')}</span>}
       </Row>
     </div>
   );

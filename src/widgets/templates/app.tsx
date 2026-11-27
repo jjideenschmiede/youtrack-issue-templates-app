@@ -116,6 +116,22 @@ const AppComponent: React.FC<Props> = ({host}) => {
     host.alert(t('saved', {name: template.name}));
   }, [api, host]);
 
+  const toggleSchedule = useCallback(async (template: Template) => {
+    if (!template.schedule) {
+      return;
+    }
+    const enabled = !template.schedule.enabled;
+    setBusy({id: template.id as string, action: 'toggle'});
+    try {
+      setData(await api.save({...template, schedule: {...template.schedule, enabled}}));
+      host.alert(t(enabled ? 'scheduleResumed' : 'schedulePaused', {name: template.name}));
+    } catch (e) {
+      host.alert(message(e, 'saveFailed'));
+    } finally {
+      setBusy(null);
+    }
+  }, [api, host]);
+
   const remove = useCallback(async (template: Template) => {
     if (!await confirmInModal(host, t('deleteTitle', {name: template.name}), t('deleteDescription'), t('delete'))) {
       return;
@@ -219,6 +235,8 @@ const AppComponent: React.FC<Props> = ({host}) => {
       openDraft(template);
     } else if (action === 'edit') {
       openEditor(template);
+    } else if (action === 'toggle') {
+      toggleSchedule(template);
     } else if (action === 'duplicate') {
       openEditor({...template, id: null, name: t('copyName', {name: template.name}), schedule: null});
     } else {
