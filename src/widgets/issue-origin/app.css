@@ -16,11 +16,12 @@
 
 .empty {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  gap: calc(var(--ring-unit) / 2) calc(var(--ring-unit) * 1.5);
-  padding: var(--ring-unit) 0;
+  gap: var(--ring-unit);
+  padding: calc(var(--ring-unit) * 1.5) 0;
   color: var(--ring-secondary-color);
+  text-align: center;
 }
 
 .empty-face {
