@@ -29,9 +29,13 @@ function hasOpenIssue(project, template) {
   return !!found && found.isNotEmpty();
 }
 
-function reporterFor(template, project) {
-  const user = template.schedule.reporter ? entities.User.findByLogin(template.schedule.reporter) : null;
-  return user && !user.isBanned ? user : project.leader;
+function activeUser(user) {
+  return user && !user.isBanned ? user : null;
+}
+
+function reporterFor(template, project, settings) {
+  const saved = template.schedule.reporter ? entities.User.findByLogin(template.schedule.reporter) : null;
+  return activeUser(settings && settings.recurringReporter) || activeUser(saved) || project.leader;
 }
 
 function escapeHtml(text) {
@@ -73,9 +77,9 @@ function reusableIssue(project, template) {
   return usable ? issue : null;
 }
 
-function createOccurrence(project, template, reused, now) {
+function createOccurrence(project, template, reused, now, settings) {
   const current = template.schedule;
-  const reporter = reporterFor(template, project);
+  const reporter = reporterFor(template, project, settings);
   const lang = i18n.normalizeLanguage(reporter && reporter.language);
   const date = current.nextDate || common.clock(current.timeZone).localDate(current.nextRun);
   const context = {date: date, lang: lang};
@@ -89,7 +93,7 @@ function createOccurrence(project, template, reused, now) {
   current.lastMessage = result.warnings.length > 0 ? result.warnings.join('\n').slice(0, MAX_MESSAGE) : null;
 }
 
-function run(project, template, now) {
+function run(project, template, now, settings) {
   const current = template.schedule;
   current.lastRun = now;
   try {
@@ -99,7 +103,7 @@ function run(project, template, now) {
       current.lastResult = 'skipped';
       current.lastMessage = null;
     } else {
-      createOccurrence(project, template, reused, now);
+      createOccurrence(project, template, reused, now, settings);
     }
   } catch (e) {
     current.lastResult = 'failed';
@@ -125,7 +129,7 @@ exports.rule = entities.Issue.onSchedule({
     let changed = false;
     templates.forEach((template) => {
       if (isDue(template, now)) {
-        run(project, template, now);
+        run(project, template, now, ctx.settings);
         changed = true;
       }
     });
