@@ -66,7 +66,7 @@ The app only uses the permissions of the project.
 | See the "Templates" tab and create issues from templates | Users with the permission `Create Issue` in the project |
 | Create, edit, copy, delete and schedule templates, "Save as Template" | Users with the permission `Update Project` in the project (project administrators) |
 
-The app checks the permissions on the server for every request, the visibility of the tab is only a convenience. The app has no settings.
+The app checks the permissions on the server for every request, the visibility of the tab is only a convenience. The only setting of the app is the [reporter of recurring issues](#recurring-issues).
 
 > [!IMPORTANT]
 > Everyone with the permission `Create Issue` in the project can read all templates of the project, including their descriptions. In helpdesk projects, this can include reporters. Don't put internal information into templates of projects in which external users can create issues.
@@ -89,7 +89,7 @@ Recurring issues are created by an hourly scheduled rule of the app. YouTrack ru
 
 - The rule runs at the start of every hour, so the time of day can be set in full hours.
 - The time zone is the one of the person who saved the schedule.
-- Recurring issues are created with the person who last saved the schedule as reporter. To use a fixed user instead, for example a service account, select it as `Reporter of recurring issues` in the settings of the app, globally or per project. If the selected user is banned, the app falls back to the person who last saved the schedule and then to the project lead.
+- Recurring issues are created with the person who last saved the schedule as reporter. To use a fixed user instead, for example a service account, select it as `Reporter of recurring issues` in the settings of the app, globally or per project. The app only uses a reporter who is not banned and has the permission `Create Issue` in the project. Otherwise it falls back to the person who last saved the schedule, under the same conditions, and then to the project lead.
 - With "Skip while the last issue from this template is still unresolved", no new issue is created as long as the previous one is open. The next issue is created at the next regular time after it is resolved.
 - With "Reopen the same issue", the schedule keeps using the issue it created last. When that issue is resolved at the due time, it is reopened: the summary and the fields of the template are applied again, so it returns to the state of the template, date fields move on and placeholders are updated. Without a state in the template, the default state of the project is used. The description, comments and tags of the issue are kept. Project administrators see a "Template" section above the activity stream of every issue. It shows which template the issue belongs to and, for recurring issues, when it was last reopened and when it is due next. While the issue is still unresolved, nothing happens. If the issue was deleted or moved to another project, a new one is created and used from then on.
 - A schedule can be paused and resumed with the button in the list of templates or with the status switch in the editor. No issues are created while it is paused, and the settings are kept. Turning the schedule off in the editor removes it and turns the template back into a regular one.

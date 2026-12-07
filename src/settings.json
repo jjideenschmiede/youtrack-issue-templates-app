@@ -5,7 +5,7 @@
   "properties": {
     "recurringReporter": {
       "title": "Reporter of recurring issues",
-      "description": "Recurring issues are created with this user as reporter, for example a service account. When empty, the person who last saved the schedule of the template is used.",
+      "description": "Recurring issues are created with this user as reporter, for example a service account. The user needs the permission Create Issue in the project. When empty, banned or without this permission, the person who last saved the schedule of the template is used, then the project lead.",
       "type": "object",
       "x-entity": "User"
     }
