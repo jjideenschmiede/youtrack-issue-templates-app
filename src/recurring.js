@@ -29,13 +29,13 @@ function hasOpenIssue(project, template) {
   return !!found && found.isNotEmpty();
 }
 
-function activeUser(user) {
-  return user && !user.isBanned ? user : null;
+function eligibleReporter(user, project) {
+  return user && !user.isBanned && user.hasPermission('CREATE_ISSUE', project) ? user : null;
 }
 
 function reporterFor(template, project, settings) {
   const saved = template.schedule.reporter ? entities.User.findByLogin(template.schedule.reporter) : null;
-  return activeUser(settings && settings.recurringReporter) || activeUser(saved) || project.leader;
+  return eligibleReporter(settings && settings.recurringReporter, project) || eligibleReporter(saved, project) || project.leader;
 }
 
 function escapeHtml(text) {
