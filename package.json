@@ -1,7 +1,7 @@
 {
   "name": "youtrack-issue-templates-app",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "scripts": {
     "dev": "vite",
     "build": "tsc -p tsconfig.app.json && vite build && youtrack-app app validate",

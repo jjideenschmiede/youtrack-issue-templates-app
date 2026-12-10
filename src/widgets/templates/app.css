@@ -173,6 +173,11 @@
   line-height: 20px;
 }
 
+.editor-assisted {
+  display: flex;
+  margin-top: calc(var(--ring-unit) * -1);
+}
+
 .editor-summary-row {
   display: flex;
   gap: calc(var(--ring-unit) * 2);

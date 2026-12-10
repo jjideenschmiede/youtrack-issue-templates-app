@@ -93,7 +93,7 @@ const Section: React.FC<{title: string; hint?: string; defaultOpen?: boolean; ke
   );
 };
 
-const Author: React.FC<{label: string; login?: string; name?: string | null; at?: number; assisted?: boolean; baseUrl: string}> = ({label, login, name, at, assisted, baseUrl}) => {
+const Author: React.FC<{label: string; login?: string; name?: string | null; at?: number; baseUrl: string}> = ({label, login, name, at, baseUrl}) => {
   if (!login || !at) {
     return null;
   }
@@ -104,7 +104,6 @@ const Author: React.FC<{label: string; login?: string; name?: string | null; at?
         ? <Link href={`${baseUrl}/users/${encodeURIComponent(login)}`} target="_blank" rel="noopener noreferrer">{name ?? login}</Link>
         : name ?? login}
       {' '}{formatDateTime(at)}
-      {assisted && <>{' '}<AiBadge/></>}
     </span>
   );
 };
@@ -196,8 +195,8 @@ export const TemplateEditor: React.FC<Props> = ({api, host, baseUrl, template, s
 
         {template.id && (
           <div className="editor-meta">
-            <Author label={t('createdBy')} login={template.createdBy} name={template.createdByName} at={template.created} assisted={template.createdAssisted} baseUrl={baseUrl}/>
-            <Author label={t('updatedBy')} login={template.updatedBy} name={template.updatedByName} at={template.updated} assisted={template.updatedAssisted} baseUrl={baseUrl}/>
+            <Author label={t('createdBy')} login={template.createdBy} name={template.createdByName} at={template.created} baseUrl={baseUrl}/>
+            <Author label={t('updatedBy')} login={template.updatedBy} name={template.updatedByName} at={template.updated} baseUrl={baseUrl}/>
           </div>
         )}
 
@@ -254,6 +253,10 @@ export const TemplateEditor: React.FC<Props> = ({api, host, baseUrl, template, s
             </Tooltip>
           )}
         </div>
+
+        {(template.createdAssisted || template.updatedAssisted) && (
+          <div className="editor-assisted"><AiBadge/></div>
+        )}
 
         {draft.tags.length > 0 && (
           <div className="editor-tags">
