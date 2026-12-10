@@ -10,6 +10,7 @@ import copyIcon from '@jetbrains/icons/copy';
 import pauseIcon from '@jetbrains/icons/pause';
 import playIcon from '@jetbrains/icons/play';
 import {t} from '../common/i18n';
+import {AiBadge} from '../common/ai-badge';
 import {describeSchedule, formatTimestamp} from '../common/format';
 import type {Schedule, Template} from '../common/types';
 
@@ -72,6 +73,7 @@ export const TemplateTable: React.FC<Props> = ({templates, canManage, busy, base
                 {schedule && (
                   <Tag readOnly rgTagIcon={updateIcon}>{schedule.enabled ? t('recurringLabel') : t('paused')}</Tag>
                 )}
+                {(template.createdAssisted || template.updatedAssisted) && <AiBadge/>}
               </span>
             </td>
             <td className="table-summary col-summary it-muted"><span className="it-ellipsis">{template.summary}</span></td>
