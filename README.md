@@ -42,6 +42,7 @@ The App adds a "Templates" tab to every project it is attached to. Templates bel
 - E-mail notification to the creator of a template when a recurring issue could not be created
 - Required fields of the project are detected: dates default to the creation day, other missing values open the template in the issue form instead
 - MCP tools for AI assistants: list and read the templates of a project, create an issue from a template and create, change or delete templates
+- Issues and template versions that an AI assistant created are marked as `ai-assisted`
 - User interface in English and German, based on the user's YouTrack language, in the light and dark theme of YouTrack
 
 ## Requirements
@@ -131,6 +132,8 @@ The app provides tools for AI assistants that are connected to YouTrack via the 
 | `issue_templates_delete` | Deletes a template with its schedule and version history. Requires `Update Project`. |
 
 Every tool runs with the permissions of the connected user, who needs `Create Issue` in the project and `Update Project` to save or delete templates. Recurring schedules cannot be set with the tools; a template that is changed with `issue_templates_save` keeps its schedule.
+
+What an assistant does is marked as `ai-assisted`: an issue created with `issue_templates_create_issue` in the _Template_ panel of the issue, and a template saved with `issue_templates_save` in the editor and in its version history. `issue_templates_list` and `issue_templates_get` return `aiAssisted` for templates that an assistant changed last.
 
 Placeholders are replaced with today's date. If the project has required fields without a value in the template, the assistant has to pass them, otherwise YouTrack rejects the issue.
 

@@ -22,6 +22,9 @@
       "properties": {
         "issueTemplateId": {
           "type": "string"
+        },
+        "issueTemplateAssisted": {
+          "type": "boolean"
         }
       }
     }

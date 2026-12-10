@@ -26,6 +26,9 @@ function fill(issue, project, template, context) {
     console.warn('issue-templates: cannot set default field values: ' + e.message);
   }
   issue.extensionProperties.issueTemplateId = template.id;
+  if (context.assisted) {
+    issue.extensionProperties.issueTemplateAssisted = true;
+  }
   return warnings;
 }
 

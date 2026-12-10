@@ -75,7 +75,7 @@ exports.aiTool = {
     if (problems.length > 0) {
       throw new Error(problems.join(' '));
     }
-    const saved = common.saveTemplate(project, ctx.currentUser, input, true);
+    const saved = common.saveTemplate(project, ctx.currentUser, input, true, true);
     return Object.assign(assistant.describeTemplate(saved), {
       project: project.key,
       created: !previous,

@@ -45,6 +45,7 @@ function originOf(issue, user) {
     project: {key: project.key, name: project.name},
     canUse: common.canUse(user, project),
     fromTemplate: !!id,
+    assisted: issue.extensionProperties.issueTemplateAssisted === true,
     template: template ? {id: template.id, name: template.name} : null,
     recurring: template ? recurringOf(template, issue) : null
   };

@@ -78,6 +78,7 @@ function describeTemplate(template) {
     name: template.name,
     summary: template.summary,
     tags: template.tags || [],
+    aiAssisted: template.updatedAssisted === true,
     recurring: describeSchedule(template)
   };
 }

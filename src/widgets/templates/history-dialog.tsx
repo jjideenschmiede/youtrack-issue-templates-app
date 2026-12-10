@@ -7,6 +7,7 @@ import closeIcon from '@jetbrains/icons/close';
 import type {Api} from '../common/api';
 import {ApiError} from '../common/api';
 import {t} from '../common/i18n';
+import {AiBadge} from '../common/ai-badge';
 import {formatDateTime} from '../common/format';
 import {diffText} from '../common/diff';
 import type {DiffPart} from '../common/diff';
@@ -143,6 +144,7 @@ export const HistoryDialog: React.FC<Props> = ({api, templateId, onRestore, onCl
               >
                 <span className="history-entry-date">{formatDateTime(entry.at)}</span>
                 <span className="history-entry-author">{entry.byName ?? entry.by}</span>
+                {entry.assisted && <AiBadge/>}
               </button>
             ))}
           </div>

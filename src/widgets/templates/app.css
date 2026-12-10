@@ -761,6 +761,11 @@
   line-height: 20px;
 }
 
+.history-entry .it-ai-badge {
+  align-self: flex-start;
+  margin-top: calc(var(--ring-unit) / 2);
+}
+
 .history-entry-author {
   color: var(--ring-secondary-color);
   font-size: 12px;
