@@ -3,7 +3,7 @@
   "name": "issue-templates",
   "title": "Issue Templates",
   "description": "Templates for issues per project: create new issues from a template with one click, open them prefilled in the issue form, save existing issues as templates, create recurring issues on a schedule, for example on the first day of every month, and use templates from AI assistants via MCP tools.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "vendor": {
     "name": "J&J Ideenschmiede GmbH",
     "url": "https://jj-ideenschmiede.de",

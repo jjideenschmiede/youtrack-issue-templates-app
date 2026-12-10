@@ -133,7 +133,7 @@ The app provides tools for AI assistants that are connected to YouTrack via the 
 
 Every tool runs with the permissions of the connected user, who needs `Create Issue` in the project and `Update Project` to save or delete templates. Recurring schedules cannot be set with the tools; a template that is changed with `issue_templates_save` keeps its schedule.
 
-What an assistant does is marked as `ai-assisted`: an issue created with `issue_templates_create_issue` in the _Template_ panel of the issue, and a template saved with `issue_templates_save` in the list of templates, in the editor and in its version history. `issue_templates_list` and `issue_templates_get` return `aiAssisted` for templates that an assistant changed last.
+What an assistant does is marked as `ai-assisted`: an issue created with `issue_templates_create_issue` in the _Template_ panel of the issue, and a template saved with `issue_templates_save` in the list of templates, below the summary in the editor and in its version history. `issue_templates_list` and `issue_templates_get` return `aiAssisted` for templates that an assistant changed last.
 
 Placeholders are replaced with today's date. If the project has required fields without a value in the template, the assistant has to pass them, otherwise YouTrack rejects the issue.
 
