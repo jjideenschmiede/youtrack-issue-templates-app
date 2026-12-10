@@ -4,6 +4,7 @@ import LoaderInline from '@jetbrains/ring-ui-built/components/loader-inline/load
 import type {HostAPI} from '../../../@types/globals';
 import {createApi, loadBaseUrl, openUrl, rememberTemplate, templatesUrl} from '../common/api';
 import {t} from '../common/i18n';
+import {AiBadge} from '../common/ai-badge';
 import type {MessageKey} from '../common/i18n';
 import {describeSchedule, formatTimestamp} from '../common/format';
 import type {IssueOrigin} from '../common/types';
@@ -98,6 +99,7 @@ const AppComponent: React.FC<Props> = ({host, updates}) => {
     <div className="origin">
       <div className="origin-line">
         <span>{t(recurring ? 'originRecurring' : 'originCreated')} {name}</span>
+        {origin.assisted && <AiBadge/>}
         {recurring && <span className="it-muted">{describeSchedule(recurring.schedule)}</span>}
       </div>
       {recurring && (

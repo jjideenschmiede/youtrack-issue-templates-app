@@ -42,6 +42,21 @@ body,
   text-overflow: ellipsis;
 }
 
+.it-ai-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  padding: 0 var(--ring-unit);
+  border-radius: var(--ring-border-radius);
+  color: var(--ring-purple-text-color);
+  background-color: var(--ring-purple-container-light-color);
+  font-size: var(--ring-font-size-smaller);
+  font-weight: normal;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
 .it-error {
   color: var(--ring-error-color);
 }

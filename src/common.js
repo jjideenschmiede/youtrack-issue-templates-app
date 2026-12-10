@@ -155,12 +155,12 @@ function writeHistory(project, history) {
 }
 
 function revisionOf(template) {
-  return {
+  return Object.assign({
     at: template.updated,
     by: template.updatedBy,
     summary: template.summary,
     description: template.description
-  };
+  }, template.updatedAssisted ? {assisted: true} : {});
 }
 
 function sameContent(a, b) {
@@ -212,6 +212,7 @@ function historyResponse(project, id) {
       at: revision.at,
       by: revision.by,
       byName: userName(revision.by, names),
+      assisted: revision.assisted === true,
       summary: revision.summary,
       description: revision.description
     }))
@@ -296,8 +297,8 @@ function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-function buildTemplate(input, previous, user, keepSchedule) {
-  return {
+function buildTemplate(input, previous, user, keepSchedule, assisted) {
+  const template = {
     id: previous ? previous.id : newId(),
     name: cleanText(input.name, 'Name', LIMITS.name, 'nameRequired'),
     summary: cleanText(input.summary, 'Summary', LIMITS.summary, 'summaryRequired'),
@@ -312,15 +313,22 @@ function buildTemplate(input, previous, user, keepSchedule) {
     updatedBy: user.login,
     updated: Date.now()
   };
+  if (previous ? previous.createdAssisted : assisted) {
+    template.createdAssisted = true;
+  }
+  if (assisted) {
+    template.updatedAssisted = true;
+  }
+  return template;
 }
 
-function saveTemplate(project, user, input, keepSchedule) {
+function saveTemplate(project, user, input, keepSchedule, assisted) {
   const templates = readTemplates(project);
   const previous = input && input.id ? findTemplate(templates, input.id) : null;
   if (!previous && templates.length >= MAX_TEMPLATES) {
     i18n.fail('tooManyTemplates', {max: MAX_TEMPLATES});
   }
-  const template = buildTemplate(input || {}, previous, user, !!keepSchedule);
+  const template = buildTemplate(input || {}, previous, user, !!keepSchedule, !!assisted);
   const taken = templates.some((entry) => entry.id !== template.id && entry.name.toLowerCase() === template.name.toLowerCase());
   if (taken) {
     i18n.fail('nameTaken', {name: template.name});

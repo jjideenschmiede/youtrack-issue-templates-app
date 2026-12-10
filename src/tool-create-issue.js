@@ -60,7 +60,7 @@ exports.aiTool = {
     const project = assistant.requireProject(ctx, args.project);
     const template = overrides(assistant.requireTemplate(project, args.template), args);
     const date = common.localToday(common.resolveTimeZone(null, ctx.currentUser));
-    const result = creator.createIssue(project, template, ctx.currentUser, {date: date, lang: lang});
+    const result = creator.createIssue(project, template, ctx.currentUser, {date: date, lang: lang, assisted: true});
     const issue = creator.describeIssue(result.issue);
     return {
       issue: issue.id,

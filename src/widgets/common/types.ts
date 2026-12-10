@@ -47,12 +47,15 @@ export interface Template {
   updatedBy?: string;
   updatedByName?: string | null;
   updated?: number;
+  createdAssisted?: boolean;
+  updatedAssisted?: boolean;
 }
 
 export interface Revision {
   at: number;
   by?: string;
   byName?: string | null;
+  assisted?: boolean;
   summary: string;
   description: string;
 }
@@ -111,6 +114,7 @@ export interface IssueOrigin {
   project: ProjectRef;
   canUse: boolean;
   fromTemplate: boolean;
+  assisted?: boolean;
   template: {id: string; name: string} | null;
   recurring: {
     schedule: ScheduleRhythm;
