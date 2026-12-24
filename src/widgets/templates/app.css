@@ -93,6 +93,11 @@
   align-items: center;
 }
 
+.table-icon-placeholder {
+  display: inline-flex;
+  visibility: hidden;
+}
+
 .table-name {
   font-weight: 600;
 }
