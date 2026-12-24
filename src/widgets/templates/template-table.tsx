@@ -91,7 +91,7 @@ export const TemplateTable: React.FC<Props> = ({templates, canManage, busy, base
                 {canManage && (
                   <span className="table-icons">
                     <Button inline icon={pencilIcon} title={t('edit')} aria-label={t('edit')} disabled={disabled} onClick={() => onAction(template, 'edit')}/>
-                    {schedule && (
+                    {schedule ? (
                       <Button
                         inline
                         icon={schedule.enabled ? pauseIcon : playIcon}
@@ -101,6 +101,10 @@ export const TemplateTable: React.FC<Props> = ({templates, canManage, busy, base
                         loader={rowBusy === 'toggle'}
                         onClick={() => onAction(template, 'toggle')}
                       />
+                    ) : (
+                      <span className="table-icon-placeholder" aria-hidden="true">
+                        <Button inline icon={playIcon} disabled tabIndex={-1}/>
+                      </span>
                     )}
                     <Button inline icon={copyIcon} title={t('duplicate')} aria-label={t('duplicate')} disabled={disabled} onClick={() => onAction(template, 'duplicate')}/>
                     <Button inline icon={trashIcon} title={t('delete')} aria-label={t('delete')} disabled={disabled} loader={rowBusy === 'delete'} onClick={() => onAction(template, 'delete')}/>
